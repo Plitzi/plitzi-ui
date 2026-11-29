@@ -294,6 +294,7 @@ const TreeCanvas = <T,>({
               onPointerDown={handleNodePointerDown}
               onActivate={onActivate}
               onToggle={onToggleCollapsed}
+              heading={groups && node.depth === 0}
             >
               {renderNode(node.item, state)}
             </TreeCanvasNode>

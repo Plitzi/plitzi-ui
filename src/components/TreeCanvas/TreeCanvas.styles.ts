@@ -6,7 +6,8 @@ export const variantKeys = {
   dropTarget: [true, false],
   active: [true, false],
   highlighted: [true, false],
-  dimmed: [true, false]
+  dimmed: [true, false],
+  heading: [true, false]
 } as const;
 
 export const STYLES_COMPONENT_NAME = 'TreeCanvas';
@@ -53,8 +54,19 @@ export default {
       defaultVariants: { selected: false, dragging: false, dropTarget: false, dimmed: false }
     }
   ),
+  // Under its item, centred, a pill — or, on a group's heading, at its top right, a plain button like the heading's own.
   toggle: cva(
-    'absolute -bottom-3 left-1/2 z-10 flex h-6 min-w-6 -translate-x-1/2 items-center justify-center gap-1 rounded-full border border-ui-line bg-ui-panel px-1.5 text-[10px] font-semibold text-ui-fg-subtle shadow-sm cursor-pointer hover:border-primary-300 hover:text-primary-600 dark:hover:border-primary-400/50 dark:hover:text-primary-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40'
+    'absolute z-10 flex items-center justify-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40',
+    {
+      variants: {
+        heading: {
+          true: 'top-[9px] right-[5px] h-7 min-w-7 rounded-md px-1 text-[11px] text-ui-fg-muted hover:bg-ui-hover hover:text-ui-fg',
+          false:
+            '-bottom-3 left-1/2 h-6 min-w-6 -translate-x-1/2 rounded-full border border-ui-line bg-ui-panel px-1.5 text-[10px] font-semibold text-ui-fg-subtle shadow-sm hover:border-primary-300 hover:text-primary-600 dark:hover:border-primary-400/50 dark:hover:text-primary-300'
+        }
+      },
+      defaultVariants: { heading: false }
+    }
   ),
   rootDrop: cva(
     'absolute top-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-2 rounded-full border border-dashed px-4 py-1.5 text-xs font-medium pointer-events-none transition-colors',

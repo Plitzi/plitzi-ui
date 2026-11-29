@@ -20,6 +20,8 @@ export type TreeCanvasNodeProps<T> = {
   onPointerDown: (id: string, parentId: string | null, e: PointerEvent<HTMLDivElement>) => void;
   onActivate?: (id: string) => void;
   onToggle?: (id: string) => void;
+  /** A group's heading (`TreeCanvas`' `groups`): its fold button at its top right, not under it in the frame. */
+  heading?: boolean;
   children: ReactNode;
 };
 
@@ -40,11 +42,12 @@ const TreeCanvasNode = <T,>({
   onPointerDown,
   onActivate,
   onToggle,
+  heading = false,
   children
 }: TreeCanvasNodeProps<T>) => {
   const classNameTheme = useTheme<typeof TreeCanvasStyles, typeof variantKeys>('TreeCanvas', {
     componentKey: ['node', 'toggle'],
-    variants: { selected, dragging, dropTarget, dimmed }
+    variants: { selected, dragging, dropTarget, dimmed, heading }
   });
   const { id } = node.item;
 
