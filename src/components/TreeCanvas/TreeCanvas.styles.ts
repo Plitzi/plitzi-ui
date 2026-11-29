@@ -22,6 +22,10 @@ export default {
   group: cva(
     'absolute pointer-events-none rounded-2xl border border-ui-line-strong bg-ui-raised transition-[left,top,width,height] duration-200 ease-out dark:bg-black/25'
   ),
+  // The frame something dragged would land in.
+  groupDropTarget: cva(
+    'absolute pointer-events-none rounded-2xl border-2 border-dashed border-primary-500 bg-primary-50/60 transition-[left,top,width,height] duration-200 ease-out dark:border-primary-400 dark:bg-primary-400/10'
+  ),
   edge: cva('fill-none transition-[stroke,opacity] duration-200', {
     variants: {
       highlighted: {
@@ -33,27 +37,26 @@ export default {
     defaultVariants: { highlighted: false, dimmed: false }
   }),
   // Positions ease into place when the tree folds or an item moves; never while it follows the pointer.
-  node: cva(
-    'absolute rounded-xl cursor-pointer outline-none transition-[left,top,box-shadow,opacity] duration-200 ease-out',
-    {
-      variants: {
-        dimmed: { true: 'opacity-35', false: '' },
-        selected: {
-          true: 'ring-2 ring-primary-500 ring-offset-2 ring-offset-white dark:ring-primary-400 dark:ring-offset-zinc-900',
-          false: ''
-        },
-        dragging: {
-          true: 'z-10 opacity-80 shadow-xl cursor-grabbing transition-none',
-          false: ''
-        },
-        dropTarget: {
-          true: 'ring-2 ring-dashed ring-primary-500 ring-offset-4 ring-offset-white dark:ring-primary-400 dark:ring-offset-zinc-900',
-          false: ''
-        }
+  node: cva('absolute rounded-xl outline-none transition-[left,top,box-shadow,opacity] duration-200 ease-out', {
+    variants: {
+      // A group's heading is the canvas' to press: it pans, as the ground around it does.
+      heading: { true: 'cursor-grab active:cursor-grabbing', false: 'cursor-pointer' },
+      dimmed: { true: 'opacity-35', false: '' },
+      selected: {
+        true: 'ring-2 ring-primary-500 ring-offset-2 ring-offset-white dark:ring-primary-400 dark:ring-offset-zinc-900',
+        false: ''
       },
-      defaultVariants: { selected: false, dragging: false, dropTarget: false, dimmed: false }
-    }
-  ),
+      dragging: {
+        true: 'z-10 opacity-80 shadow-xl cursor-grabbing transition-none',
+        false: ''
+      },
+      dropTarget: {
+        true: 'ring-2 ring-dashed ring-primary-500 ring-offset-4 ring-offset-white dark:ring-primary-400 dark:ring-offset-zinc-900',
+        false: ''
+      }
+    },
+    defaultVariants: { selected: false, dragging: false, dropTarget: false, dimmed: false, heading: false }
+  }),
   // Under its item, centred, a pill — or, on a group's heading, at its top right, a plain button like the heading's own.
   toggle: cva(
     'absolute z-10 flex items-center justify-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500/40',

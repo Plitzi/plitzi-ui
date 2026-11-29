@@ -115,7 +115,7 @@ const TreeCanvas = <T,>({
 }: TreeCanvasProps<T>) => {
   const classNameTheme = useTheme<typeof TreeCanvasStyles, typeof variantKeys>('TreeCanvas', {
     className,
-    componentKey: ['root', 'layer', 'edges', 'group']
+    componentKey: ['root', 'layer', 'edges', 'group', 'groupDropTarget']
   });
   const rootRef = useRef<HTMLDivElement>(null);
   const rootDropRef = useRef<HTMLDivElement>(null);
@@ -139,6 +139,7 @@ const TreeCanvas = <T,>({
   const { drag, handleNodePointerDown } = useTreeCanvasDrag({
     items,
     nodes: layout.nodes,
+    groups: layout.groups,
     nodeWidth,
     nodeHeight,
     rootDropRef,
@@ -162,22 +163,25 @@ const TreeCanvas = <T,>({
   const handleZoomIn = useCallback(() => zoomBy(ZOOM_STEP), [zoomBy]);
   const handleZoomOut = useCallback(() => zoomBy(1 / ZOOM_STEP), [zoomBy]);
 
+  // A group's heading is the frame's words, not an item: never selected, from the keyboard or otherwise.
+  const isHeading = useCallback((id: string) => groups && byId.get(id)?.depth === 0, [byId, groups]);
+
   /** Selects an item from the keyboard and keeps it in view. */
   const step = useCallback(
     (id: string | undefined) => {
-      if (id) {
+      if (id && !isHeading(id)) {
         onSelect?.(id);
         revealNode(id);
       }
     },
-    [onSelect, revealNode]
+    [isHeading, onSelect, revealNode]
   );
 
   const handleArrow = useCallback(
     (key: string) => {
       const current = selectedId ? byId.get(selectedId) : undefined;
       if (!current) {
-        step(layout.nodes.at(0)?.item.id);
+        step(layout.nodes.find(node => !isHeading(node.item.id))?.item.id);
 
         return;
       }
@@ -194,7 +198,7 @@ const TreeCanvas = <T,>({
         step(siblings.at(Math.min(siblings.length - 1, index + 1))?.item.id);
       }
     },
-    [byId, layout.nodes, selectedId, step]
+    [byId, isHeading, layout.nodes, selectedId, step]
   );
 
   const handleKeyDown = useCallback(
@@ -224,6 +228,7 @@ const TreeCanvas = <T,>({
   );
 
   const draggedParent = drag ? byId.get(drag.id)?.parentId : undefined;
+  const dropTargetId = drag?.target?.kind === 'item' ? drag.target.id : undefined;
   const isDimmed = (id: string) => highlightIds !== undefined && !highlightIds.has(id);
 
   return (
@@ -253,7 +258,7 @@ const TreeCanvas = <T,>({
         {layout.groups.map(group => (
           <div
             key={group.id}
-            className={classNameTheme.group}
+            className={group.id === dropTargetId ? classNameTheme.groupDropTarget : classNameTheme.group}
             style={{ left: group.x, top: group.y, width: group.width, height: group.height }}
             aria-hidden
           />
@@ -301,7 +306,8 @@ const TreeCanvas = <T,>({
           );
         })}
       </div>
-      {drag && draggedParent !== null && (
+      {/* Where the top level is groups, every item is in one: there is no top level to move to. */}
+      {drag && draggedParent !== null && !groups && (
         <TreeCanvasRootDrop ref={rootDropRef} active={drag.target?.kind === 'root'} label={rootDropLabel} />
       )}
       <TreeCanvasControls zoom={viewport.zoom} onZoomIn={handleZoomIn} onZoomOut={handleZoomOut} onFit={fit} />

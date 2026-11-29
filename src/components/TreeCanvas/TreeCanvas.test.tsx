@@ -79,6 +79,32 @@ describe('TreeCanvas', () => {
     expect(screen.getByText('100%')).toBeDefined();
   });
 
+  it('keeps a group’s heading from being picked or moved, and takes a drop anywhere in its frame', () => {
+    const onMove = vi.fn();
+    const onSelect = vi.fn();
+    renderCanvas({
+      groups: true,
+      onMove,
+      onSelect,
+      items: [
+        { id: 'space', data: 'Space', container: true, children: [{ id: 'home', data: 'Home' }] },
+        { id: 'shop', data: 'Shop', container: true, children: [{ id: 'cart', data: 'Cart' }] }
+      ]
+    });
+
+    // A press on the heading is the canvas': nothing is selected.
+    fireEvent.pointerDown(screen.getByText('Space'), { button: 0, clientX: PADDING + 30, clientY: PADDING + 30 });
+    pointer('pointerup', PADDING + 30, PADDING + 30);
+    expect(onSelect).not.toHaveBeenCalledWith('space');
+
+    // `home` sits at 56, 89 in the first frame; the second frame spans 200–380 across, under 163 down.
+    const home = { x: PADDING + 56 + 10, y: PADDING + 89 + 10 };
+    fireEvent.pointerDown(screen.getByText('Home'), { button: 0, clientX: home.x, clientY: home.y });
+    pointer('pointermove', PADDING + 220, PADDING + 150);
+    pointer('pointerup', PADDING + 220, PADDING + 150);
+    expect(onMove).toHaveBeenCalledWith('home', 'shop');
+  });
+
   it('moves an item dropped onto a container into it, and nothing dropped onto nothing', () => {
     const onMove = vi.fn();
     renderCanvas({ onMove });

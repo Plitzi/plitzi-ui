@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { isWithin } from './layout';
 
-import type { LaidOutNode, TreeCanvasItem } from './layout';
+import type { LaidOutGroup, LaidOutNode, TreeCanvasItem } from './layout';
 import type { PointerEvent as ReactPointerEvent, RefObject } from 'react';
 
 /** Where a dragged item would land: inside an item, at the top level, or nowhere — dropping there cancels. */
@@ -13,6 +13,11 @@ export type TreeCanvasDrag = { id: string; offsetX: number; offsetY: number; tar
 export type UseTreeCanvasDragOptions<T> = {
   items: TreeCanvasItem<T>[];
   nodes: LaidOutNode<T>[];
+  /**
+   * The top level's frames, where the top level is groups: each a place to drop into as a whole, its heading neither
+   * picked nor moved — a press on it is the canvas'.
+   */
+  groups?: LaidOutGroup[];
   nodeWidth: number;
   nodeHeight: number;
   rootDropRef: RefObject<HTMLDivElement | null>;
@@ -30,6 +35,7 @@ const DRAG_SLOP = 4;
 const useTreeCanvasDrag = <T>({
   items,
   nodes,
+  groups = [],
   nodeWidth,
   nodeHeight,
   rootDropRef,
@@ -60,14 +66,28 @@ const useTreeCanvasDrag = <T>({
           !isWithin(items, id, node.item.id)
       );
 
-      return over ? { kind: 'item', id: over.item.id } : null;
+      if (over) {
+        return { kind: 'item', id: over.item.id };
+      }
+
+      // Anywhere in a group's frame is into that group.
+      const frame = groups.find(
+        group =>
+          point.x >= group.x &&
+          point.x <= group.x + group.width &&
+          point.y >= group.y &&
+          point.y <= group.y + group.height &&
+          !isWithin(items, id, group.id)
+      );
+
+      return frame ? { kind: 'item', id: frame.id } : null;
     },
-    [items, nodeHeight, nodeWidth, nodes, rootDropRef, toCanvas]
+    [groups, items, nodeHeight, nodeWidth, nodes, rootDropRef, toCanvas]
   );
 
   const handleNodePointerDown = useCallback(
     (id: string, parentId: string | null, e: ReactPointerEvent<HTMLDivElement>) => {
-      if (e.button !== 0) {
+      if (e.button !== 0 || groups.some(group => group.id === id)) {
         return;
       }
 
@@ -127,7 +147,7 @@ const useTreeCanvasDrag = <T>({
       window.addEventListener('keydown', handleKey, { signal: listening.signal });
       cleanup.current = stop;
     },
-    [onMove, onSelect, targetAt, toCanvas]
+    [groups, onMove, onSelect, targetAt, toCanvas]
   );
 
   return { drag, handleNodePointerDown };
