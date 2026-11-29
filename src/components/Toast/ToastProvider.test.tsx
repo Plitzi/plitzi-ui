@@ -1,5 +1,6 @@
 import { act, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { toast } from 'react-toastify';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import ToastProvider from './ToastProvider';
 import useToast from './useToast';
@@ -65,5 +66,83 @@ describe('ToastProvider', () => {
     await settle();
 
     expect(screen.getAllByText('Quota reached')).toHaveLength(2);
+  });
+});
+
+/** The page out of sight, or back, as a browser says it. */
+const seen = (visible: boolean) => {
+  Object.defineProperty(document, 'visibilityState', {
+    configurable: true,
+    get: () => (visible ? 'visible' : 'hidden')
+  });
+  act(() => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+};
+
+// A hidden page runs no animation and a toast closes when its progress bar's does: every toast said while nobody
+// looked — collaborators joining, a renewal — waited, and the tab came back full of them.
+describe('ToastProvider while the page is out of sight', () => {
+  afterEach(() => {
+    seen(true);
+    vi.useRealTimers();
+  });
+
+  it('draws a toast said while away on return, for what is left of its time — none whose time passed', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const addToast = withToasts();
+    seen(false);
+    addToast('Ana joined', { autoDismissTimeout: 5000 });
+    vi.setSystemTime(Date.now() + 3000);
+    addToast('Bea joined', { autoDismissTimeout: 5000 });
+    await settle();
+    expect(screen.queryByText('Ana joined')).toBeNull();
+    expect(screen.queryByText('Bea joined')).toBeNull();
+
+    vi.setSystemTime(Date.now() + 3000);
+    seen(true);
+    await settle();
+
+    expect(screen.queryByText('Ana joined')).toBeNull();
+    expect(screen.getByText('Bea joined')).toBeTruthy();
+  });
+
+  it('says a message said again while away once', async () => {
+    const addToast = withToasts();
+    seen(false);
+    addToast('Saved', { appeareance: 'success' });
+    addToast('Saved', { appeareance: 'success' });
+    seen(true);
+    await settle();
+
+    expect(screen.getAllByText('Saved')).toHaveLength(1);
+  });
+
+  it('closes on return a toast whose time ran out while away', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const addToast = withToasts();
+    addToast('Published', { autoDismissTimeout: 5000 });
+    await settle();
+    expect(screen.getByText('Published')).toBeTruthy();
+
+    // Taken off by its exit animation, which jsdom never ends: what is asked is that it close.
+    const dismiss = vi.spyOn(toast, 'dismiss');
+    seen(false);
+    seen(true);
+    expect(dismiss).not.toHaveBeenCalled();
+
+    seen(false);
+    vi.setSystemTime(Date.now() + 60_000);
+    seen(true);
+    expect(dismiss).toHaveBeenCalledWith({ id: 'default:Published', containerId: 'toasts' });
+  });
+
+  it('draws at once one that does not close by itself, and keeps it', async () => {
+    const addToast = withToasts();
+    seen(false);
+    addToast('Authentication required', { appeareance: 'error', autoDismiss: false });
+    await settle();
+
+    expect(screen.getByText('Authentication required')).toBeTruthy();
   });
 });
