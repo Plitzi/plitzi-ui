@@ -19,7 +19,7 @@ export default {
   edges: cva('absolute top-0 left-0 overflow-visible pointer-events-none'),
   // A group's frame, behind what it holds: a surface of its own over the dotted canvas, never something to grab.
   group: cva(
-    'absolute pointer-events-none rounded-2xl border border-ui-line-strong bg-ui-raised/70 transition-[left,top,width,height] duration-200 ease-out dark:bg-white/[0.035]'
+    'absolute pointer-events-none rounded-2xl border border-ui-line-strong bg-ui-raised transition-[left,top,width,height] duration-200 ease-out dark:bg-black/25'
   ),
   edge: cva('fill-none transition-[stroke,opacity] duration-200', {
     variants: {
