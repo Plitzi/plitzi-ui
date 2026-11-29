@@ -38,6 +38,11 @@ export type TreeCanvasProps<T> = {
   gapY?: number;
   /** How many leaves one column holds before another starts beside it. */
   columnSize?: number;
+  /**
+   * The top level as groups: each a frame around everything under it, its own node the frame's heading — sections of
+   * a map that are not items like the rest (`layoutTree`'s `groups`).
+   */
+  groups?: boolean;
   minZoom?: number;
   maxZoom?: number;
   selectedId?: string;
@@ -90,6 +95,7 @@ const TreeCanvas = <T,>({
   gapX = 48,
   gapY = 64,
   columnSize,
+  groups = false,
   minZoom = 0.1,
   maxZoom = 2,
   selectedId,
@@ -109,14 +115,14 @@ const TreeCanvas = <T,>({
 }: TreeCanvasProps<T>) => {
   const classNameTheme = useTheme<typeof TreeCanvasStyles, typeof variantKeys>('TreeCanvas', {
     className,
-    componentKey: ['root', 'layer', 'edges']
+    componentKey: ['root', 'layer', 'edges', 'group']
   });
   const rootRef = useRef<HTMLDivElement>(null);
   const rootDropRef = useRef<HTMLDivElement>(null);
   const collapsed = useMemo(() => new Set(collapsedIds), [collapsedIds]);
   const layout = useMemo(
-    () => layoutTree(items, { nodeWidth, nodeHeight, gapX, gapY, columnSize, collapsed }),
-    [collapsed, columnSize, gapX, gapY, items, nodeHeight, nodeWidth]
+    () => layoutTree(items, { nodeWidth, nodeHeight, gapX, gapY, columnSize, collapsed, groups }),
+    [collapsed, columnSize, gapX, gapY, items, nodeHeight, nodeWidth, groups]
   );
   const byId = useMemo(() => new Map(layout.nodes.map(node => [node.item.id, node])), [layout.nodes]);
   const selectedPath = useMemo(() => pathTo(byId, selectedId), [byId, selectedId]);
@@ -244,6 +250,14 @@ const TreeCanvas = <T,>({
           transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})`
         }}
       >
+        {layout.groups.map(group => (
+          <div
+            key={group.id}
+            className={classNameTheme.group}
+            style={{ left: group.x, top: group.y, width: group.width, height: group.height }}
+            aria-hidden
+          />
+        ))}
         <svg className={classNameTheme.edges} width={layout.width} height={layout.height} aria-hidden>
           {layout.edges.map(edge => (
             <TreeCanvasEdge

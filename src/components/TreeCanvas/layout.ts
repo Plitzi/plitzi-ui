@@ -19,6 +19,11 @@ export type TreeCanvasLayoutOptions = {
   columnSize?: number;
   /** Items whose children are folded away: they keep their place, and nothing is drawn under them. */
   collapsed?: ReadonlySet<string>;
+  /**
+   * The top level as groups: each a frame around its whole subtree — its own node the frame's heading at its top left,
+   * what it holds inside it, with no connector from the heading, which the frame already says.
+   */
+  groups?: boolean;
 };
 
 export type LaidOutNode<T> = {
@@ -34,12 +39,19 @@ export type LaidOutNode<T> = {
 
 export type LaidOutEdge = { id: string; from: string; to: string; path: string };
 
+/** A frame around a top-level item and everything under it, where the top level is groups. */
+export type LaidOutGroup = { id: string; x: number; y: number; width: number; height: number };
+
 export type TreeCanvasLayout<T> = {
   nodes: LaidOutNode<T>[];
   edges: LaidOutEdge[];
+  groups: LaidOutGroup[];
   width: number;
   height: number;
 };
+
+/** Between a group's frame and what it holds. */
+const GROUP_PADDING = 24;
 
 const EDGE_RADIUS = 8;
 // A column of leaves hangs off a trunk this far in from its left edge, the leaves twice as far.
@@ -107,7 +119,7 @@ const isLeaf = <T>(item: TreeCanvasItem<T>) => (item.children ?? []).length === 
  * corner of each node, in canvas units.
  */
 export const layoutTree = <T>(items: TreeCanvasItem<T>[], options: TreeCanvasLayoutOptions): TreeCanvasLayout<T> => {
-  const { nodeWidth, nodeHeight, gapX, gapY, gapStack = 16, columnSize = 6, collapsed } = options;
+  const { nodeWidth, nodeHeight, gapX, gapY, gapStack = 16, columnSize = 6, collapsed, groups = false } = options;
   const shown = (item: TreeCanvasItem<T>) => (collapsed?.has(item.id) ? [] : (item.children ?? []));
   const columnWidth = COLUMN_INDENT + nodeWidth;
   const rowStep = nodeHeight + gapStack;
@@ -158,7 +170,8 @@ export const layoutTree = <T>(items: TreeCanvasItem<T>[], options: TreeCanvasLay
     left: number,
     top: number,
     depth: number,
-    parent: LaidOutNode<T> | null
+    parent: LaidOutNode<T> | null,
+    connect = true
   ) => {
     const { leaves, branches } = split(children);
     let x = left;
@@ -179,7 +192,7 @@ export const layoutTree = <T>(items: TreeCanvasItem<T>[], options: TreeCanvasLay
           collapsed: false
         };
         add(node);
-        if (parent) {
+        if (parent && connect) {
           edges.push({
             id: `${parent.item.id}->${leaf.id}`,
             from: parent.item.id,
@@ -203,7 +216,7 @@ export const layoutTree = <T>(items: TreeCanvasItem<T>[], options: TreeCanvasLay
         collapsed: collapsed?.has(branch.id) ?? false
       };
       add(node);
-      if (parent) {
+      if (parent && connect) {
         edges.push({
           id: `${parent.item.id}->${branch.id}`,
           from: parent.item.id,
@@ -219,9 +232,45 @@ export const layoutTree = <T>(items: TreeCanvasItem<T>[], options: TreeCanvasLay
     }
   };
 
-  placeChildren(items, 0, 0, 0, null);
+  if (!groups) {
+    placeChildren(items, 0, 0, 0, null);
 
-  return { nodes, edges, width: contentWidth(items), height };
+    return { nodes, edges, groups: [], width: contentWidth(items), height };
+  }
+
+  // Side by side, each frame as wide as what it holds and as tall as its deepest item.
+  const frames: LaidOutGroup[] = [];
+  let left = 0;
+  for (const item of items) {
+    const children = shown(item);
+    const inner = Math.max(nodeWidth, contentWidth(children));
+    const heading: LaidOutNode<T> = {
+      item,
+      parentId: null,
+      depth: 0,
+      x: left + GROUP_PADDING,
+      y: GROUP_PADDING,
+      childCount: (item.children ?? []).length,
+      collapsed: collapsed?.has(item.id) ?? false
+    };
+    add(heading);
+    const first = nodes.length;
+    placeChildren(children, left + GROUP_PADDING, heading.y + nodeHeight + gapY / 2, 1, heading, false);
+    const bottom = nodes
+      .slice(first)
+      .reduce((most, node) => Math.max(most, node.y + nodeHeight), heading.y + nodeHeight);
+    const width = inner + GROUP_PADDING * 2;
+    frames.push({ id: item.id, x: left, y: 0, width, height: bottom + GROUP_PADDING });
+    left += width + gapX;
+  }
+
+  return {
+    nodes,
+    edges,
+    groups: frames,
+    width: Math.max(0, left - gapX),
+    height: frames.reduce((most, frame) => Math.max(most, frame.height), 0)
+  };
 };
 
 /** Whether `candidate` is `ancestor` itself or somewhere under it — never a place to drop `ancestor` into. */

@@ -11,6 +11,32 @@ const leaf = (id: string): TreeCanvasItem<null> => ({ id, data: null });
 const at = (layout: ReturnType<typeof layoutTree<null>>, id: string) => layout.nodes.find(node => node.item.id === id);
 
 describe('layoutTree', () => {
+  it('draws the top level as groups: a frame around each subtree, its heading at the top left, no connector to it', () => {
+    const layout = layoutTree(
+      [
+        { id: 'space', data: null, container: true, children: [leaf('home')] },
+        {
+          id: 'businesses',
+          data: null,
+          container: true,
+          children: [{ id: 'dashboard', data: null, container: true, children: [leaf('today')] }]
+        }
+      ],
+      { ...options, groups: true }
+    );
+
+    // A frame is its content (at least a node) and 24 around it; the next one a gap further.
+    expect(layout.groups).toEqual([
+      { id: 'space', x: 0, y: 0, width: 180, height: 163 },
+      { id: 'businesses', x: 200, y: 0, width: 180, height: 243 }
+    ]);
+    expect(at(layout, 'space')).toMatchObject({ x: 24, y: 24, depth: 0 });
+    expect(at(layout, 'home')).toMatchObject({ x: 56, y: 89, depth: 1, parentId: 'space' });
+    expect(layout.edges.map(edge => edge.id)).toEqual(['dashboard->today']);
+    expect(layout.width).toBe(380);
+    expect(layout.height).toBe(243);
+  });
+
   it('stacks leaves in columns under their parent, a new column every `columnSize` of them', () => {
     const layout = layoutTree(
       [{ id: 'folder', data: null, container: true, children: [leaf('a'), leaf('b'), leaf('c')] }],
@@ -62,7 +88,7 @@ describe('layoutTree', () => {
   });
 
   it('answers nothing for nothing', () => {
-    expect(layoutTree([], options)).toEqual({ nodes: [], edges: [], width: 0, height: 0 });
+    expect(layoutTree([], options)).toEqual({ nodes: [], edges: [], groups: [], width: 0, height: 0 });
   });
 });
 
