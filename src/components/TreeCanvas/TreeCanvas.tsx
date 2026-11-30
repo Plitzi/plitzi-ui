@@ -83,6 +83,8 @@ export type TreeCanvasProps<T> = {
   linksOf?: (id: string) => ReadonlySet<string>;
   /** Brought into view whenever it changes, unless it is on screen already. */
   revealId?: string;
+  /** Changed, the view fits everything again, centred — as when the canvas opened. */
+  fitKey?: string | number;
   /** What the drop zone for the top level says. */
   rootDropLabel?: string;
   ariaLabel?: string;
@@ -156,6 +158,7 @@ const TreeCanvas = <T,>({
   linkMode = 'all',
   linksOf,
   revealId,
+  fitKey,
   rootDropLabel = 'Move to the top level',
   ariaLabel = 'Tree',
   testId,
@@ -188,7 +191,8 @@ const TreeCanvas = <T,>({
     maxZoom,
     contentWidth: layout.width,
     contentHeight: layout.height,
-    onBackgroundClick: handleBackgroundClick
+    onBackgroundClick: handleBackgroundClick,
+    fitKey
   });
   const { drag, handleNodePointerDown } = useTreeCanvasDrag({
     items,

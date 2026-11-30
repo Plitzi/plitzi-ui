@@ -13,6 +13,8 @@ export type UseTreeCanvasViewportOptions = {
   padding?: number;
   /** A click on the empty canvas, as opposed to a drag across it. */
   onBackgroundClick?: () => void;
+  /** Changed, everything is fitted in view again and kept so until the view is moved: what is shown changed whole. */
+  fitKey?: string | number;
 };
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
@@ -26,7 +28,15 @@ const CLICK_SLOP = 4;
  */
 const useTreeCanvasViewport = (
   rootRef: RefObject<HTMLDivElement | null>,
-  { minZoom, maxZoom, contentWidth, contentHeight, padding = 48, onBackgroundClick }: UseTreeCanvasViewportOptions
+  {
+    minZoom,
+    maxZoom,
+    contentWidth,
+    contentHeight,
+    padding = 48,
+    onBackgroundClick,
+    fitKey
+  }: UseTreeCanvasViewportOptions
 ) => {
   const [viewport, setViewport] = useState<TreeCanvasViewport>({ x: padding, y: padding, zoom: 1 });
   // Whether the view was moved — by the author, or to show them something: until it is, it keeps everything in view.
@@ -81,6 +91,16 @@ const useTreeCanvasViewport = (
 
   // Everything in view — as what it shows grows and as the canvas takes its size — until the view is moved: after that
   // it is the author's. Fitted once, a map whose cards arrived a moment after its first pages opened on a corner of it.
+  // Asked to look again — what is shown changed whole: as if the view had never been moved.
+  const fittedFor = useRef(fitKey);
+  useLayoutEffect(() => {
+    if (fittedFor.current !== fitKey) {
+      fittedFor.current = fitKey;
+      moved.current = false;
+      fit();
+    }
+  }, [fit, fitKey]);
+
   useLayoutEffect(() => {
     if (!moved.current && contentWidth > 0) {
       fit();

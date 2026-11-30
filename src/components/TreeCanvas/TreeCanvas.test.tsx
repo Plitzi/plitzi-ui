@@ -230,6 +230,28 @@ describe('TreeCanvas', () => {
     expect(container.querySelectorAll('.tree-canvas-pulse')).toHaveLength(0);
   });
 
+  it('fits everything in view again when asked to — a zoom of the author’s undone — and not before', () => {
+    const { rerender } = renderCanvas({ fitKey: 'all' });
+    fireEvent.keyDown(screen.getByTestId('canvas'), { key: '+' });
+    expect(screen.getByText('120%')).toBeDefined();
+
+    const again = (fitKey: string) =>
+      rerender(
+        <TreeCanvas<string>
+          testId="canvas"
+          items={items}
+          renderNode={item => <span>{item.data}</span>}
+          {...SIZE}
+          fitKey={fitKey}
+        />
+      );
+    again('all');
+    expect(screen.getByText('120%')).toBeDefined();
+    again('one');
+    // jsdom lays nothing out: a fit there is the canvas at its starting zoom.
+    expect(screen.getByText('100%')).toBeDefined();
+  });
+
   it('moves an item dropped onto a container into it, and nothing dropped onto nothing', () => {
     const onMove = vi.fn();
     renderCanvas({ onMove });
