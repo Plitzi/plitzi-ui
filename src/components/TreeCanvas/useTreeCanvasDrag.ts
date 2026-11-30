@@ -70,9 +70,10 @@ const useTreeCanvasDrag = <T>({
         return { kind: 'item', id: over.item.id };
       }
 
-      // Anywhere in a group's frame is into that group.
+      // Anywhere in a group's frame is into that group — one whose heading holds items.
       const frame = groups.find(
         group =>
+          nodes.some(node => node.item.id === group.id && node.item.container === true) &&
           point.x >= group.x &&
           point.x <= group.x + group.width &&
           point.y >= group.y &&
@@ -104,8 +105,12 @@ const useTreeCanvasDrag = <T>({
         setDrag(null);
       };
 
+      const movable = nodes.find(node => node.item.id === id)?.item.movable !== false;
       const handleMove = (event: PointerEvent) => {
-        if (!current && Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) <= DRAG_SLOP) {
+        if (
+          !movable ||
+          (!current && Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) <= DRAG_SLOP)
+        ) {
           return;
         }
 
@@ -147,7 +152,7 @@ const useTreeCanvasDrag = <T>({
       window.addEventListener('keydown', handleKey, { signal: listening.signal });
       cleanup.current = stop;
     },
-    [groups, onMove, onSelect, targetAt, toCanvas]
+    [groups, nodes, onMove, onSelect, targetAt, toCanvas]
   );
 
   return { drag, handleNodePointerDown };

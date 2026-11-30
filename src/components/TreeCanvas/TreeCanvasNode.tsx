@@ -20,6 +20,8 @@ export type TreeCanvasNodeProps<T> = {
   onPointerDown: (id: string, parentId: string | null, e: PointerEvent<HTMLDivElement>) => void;
   onActivate?: (id: string) => void;
   onToggle?: (id: string) => void;
+  /** The pointer came onto it (its id) or left it (`undefined`). */
+  onHover?: (id: string | undefined) => void;
   /** A group's heading (`TreeCanvas`' `groups`): its fold button at its top right, not under it in the frame. */
   heading?: boolean;
   children: ReactNode;
@@ -42,6 +44,7 @@ const TreeCanvasNode = <T,>({
   onPointerDown,
   onActivate,
   onToggle,
+  onHover,
   heading = false,
   children
 }: TreeCanvasNodeProps<T>) => {
@@ -57,6 +60,10 @@ const TreeCanvasNode = <T,>({
   );
 
   const handleDoubleClick = useCallback(() => onActivate?.(id), [id, onActivate]);
+
+  const handlePointerEnter = useCallback(() => onHover?.(id), [id, onHover]);
+
+  const handlePointerLeave = useCallback(() => onHover?.(undefined), [onHover]);
 
   const handleToggle = useCallback(
     (e: MouseEvent) => {
@@ -76,10 +83,14 @@ const TreeCanvasNode = <T,>({
       aria-level={node.depth + 1}
       aria-expanded={node.childCount > 0 ? !node.collapsed : undefined}
       data-tree-canvas-node={id}
+      // Out of a search, or of a selected item's links: said in the document too, where a test or a tool reads it.
+      data-dimmed={dimmed || undefined}
       className={classNameTheme.node}
       style={{ left: node.x + offsetX, top: node.y + offsetY, width, height }}
       onPointerDown={handlePointerDown}
       onDoubleClick={handleDoubleClick}
+      onPointerEnter={onHover && !heading ? handlePointerEnter : undefined}
+      onPointerLeave={onHover && !heading ? handlePointerLeave : undefined}
     >
       {children}
       {onToggle && node.childCount > 0 && (

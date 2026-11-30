@@ -106,3 +106,24 @@ export const Primary: Story = {
     );
   }
 };
+
+/** Relations across the tree: what each page leads to, beside what it holds. Select one to bring its own forward. */
+export const WithLinks: Story = {
+  render: function Render(args) {
+    const [selectedId, setSelectedId] = useState<string>();
+
+    return (
+      <TreeCanvas
+        {...args}
+        className="h-[480px]"
+        selectedId={selectedId}
+        onSelect={setSelectedId}
+        links={[
+          { id: 'home-post', from: 'home', to: 'post', tone: 'primary' },
+          { id: 'post-about', from: 'post', to: 'about', tone: 'success' },
+          { id: 'about-home', from: 'about', to: 'home', tone: 'warning', dashed: true }
+        ]}
+      />
+    );
+  }
+};

@@ -29,13 +29,15 @@ const useTreeCanvasViewport = (
   { minZoom, maxZoom, contentWidth, contentHeight, padding = 48, onBackgroundClick }: UseTreeCanvasViewportOptions
 ) => {
   const [viewport, setViewport] = useState<TreeCanvasViewport>({ x: padding, y: padding, zoom: 1 });
-  const fitted = useRef(false);
+  // Whether the view was moved — by the author, or to show them something: until it is, it keeps everything in view.
+  const moved = useRef(false);
   const viewportRef = useRef(viewport);
   viewportRef.current = viewport;
 
   const zoomTo = useCallback(
     (zoom: number, origin?: { x: number; y: number }) =>
       setViewport(current => {
+        moved.current = true;
         const next = clamp(zoom, minZoom, maxZoom);
         const root = rootRef.current;
         const anchor = origin ?? { x: (root?.clientWidth ?? 0) / 2, y: (root?.clientHeight ?? 0) / 2 };
@@ -77,13 +79,29 @@ const useTreeCanvasViewport = (
     });
   }, [contentHeight, contentWidth, maxZoom, minZoom, padding, rootRef]);
 
-  // Fitted once, when there is first something to fit: after that the view is the author's to move.
+  // Everything in view — as what it shows grows and as the canvas takes its size — until the view is moved: after that
+  // it is the author's. Fitted once, a map whose cards arrived a moment after its first pages opened on a corner of it.
   useLayoutEffect(() => {
-    if (!fitted.current && contentWidth > 0) {
-      fitted.current = true;
+    if (!moved.current && contentWidth > 0) {
       fit();
     }
-  }, [contentWidth, fit]);
+  }, [contentWidth, contentHeight, fit]);
+
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || typeof ResizeObserver === 'undefined') {
+      return;
+    }
+
+    const observer = new ResizeObserver(() => {
+      if (!moved.current) {
+        fit();
+      }
+    });
+    observer.observe(root);
+
+    return () => observer.disconnect();
+  }, [fit, rootRef]);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -94,6 +112,7 @@ const useTreeCanvasViewport = (
     // Not React's `onWheel`: it is passive, and the page behind would scroll along with the canvas.
     const handleWheel = (e: WheelEvent) => {
       e.preventDefault();
+      moved.current = true;
       if (e.ctrlKey || e.metaKey) {
         const rect = root.getBoundingClientRect();
         zoomTo(viewportRef.current.zoom * Math.exp(-e.deltaY * 0.01), {
@@ -119,21 +138,22 @@ const useTreeCanvasViewport = (
       }
 
       const start = { x: e.clientX, y: e.clientY, viewportX: viewportRef.current.x, viewportY: viewportRef.current.y };
-      let moved = false;
+      let panned = false;
       const listening = new AbortController();
 
       const handleMove = (event: PointerEvent) => {
         const dx = event.clientX - start.x;
         const dy = event.clientY - start.y;
-        moved ||= Math.hypot(dx, dy) > CLICK_SLOP;
-        if (moved) {
+        panned ||= Math.hypot(dx, dy) > CLICK_SLOP;
+        if (panned) {
+          moved.current = true;
           setViewport(current => ({ ...current, x: start.viewportX + dx, y: start.viewportY + dy }));
         }
       };
 
       const handleUp = () => {
         listening.abort();
-        if (!moved) {
+        if (!panned) {
           onBackgroundClick?.();
         }
       };
@@ -165,6 +185,7 @@ const useTreeCanvasViewport = (
         left + width * zoom <= root.clientWidth - margin &&
         top + height * zoom <= root.clientHeight - margin;
       if (!visible) {
+        moved.current = true;
         setViewport(current => ({
           ...current,
           x: root.clientWidth / 2 - (x + width / 2) * current.zoom,

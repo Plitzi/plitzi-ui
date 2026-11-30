@@ -8,13 +8,14 @@ expect.extend(matchers);
 const fetchMocker = createFetchMock(vi);
 fetchMocker.enableMocks();
 
+// A class: what is built with `new` — an arrow function given to `vi.fn` is not a constructor, and threw where used so.
 vi.stubGlobal(
   'ResizeObserver',
-  vi.fn(() => ({
-    observe: vi.fn(),
-    unobserve: vi.fn(),
-    disconnect: vi.fn()
-  }))
+  class {
+    observe = vi.fn();
+    unobserve = vi.fn();
+    disconnect = vi.fn();
+  }
 );
 
 Object.defineProperty(window, 'matchMedia', {

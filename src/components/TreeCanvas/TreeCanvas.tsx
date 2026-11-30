@@ -1,18 +1,23 @@
-import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import useTheme from '@hooks/useTheme';
 
 import { layoutTree } from './layout';
+import { layoutLinks } from './links';
 import TreeCanvasControls from './TreeCanvasControls';
 import TreeCanvasEdge from './TreeCanvasEdge';
+import TreeCanvasGroup from './TreeCanvasGroup';
+import TreeCanvasLinkPath from './TreeCanvasLinkPath';
 import TreeCanvasNode from './TreeCanvasNode';
 import TreeCanvasRootDrop from './TreeCanvasRootDrop';
 import useTreeCanvasDrag from './useTreeCanvasDrag';
 import useTreeCanvasViewport from './useTreeCanvasViewport';
 
 import type { LaidOutNode, TreeCanvasItem } from './layout';
+import type { LaidOutLink, TreeCanvasLink } from './links';
 import type TreeCanvasStyles from './TreeCanvas.styles';
 import type { variantKeys } from './TreeCanvas.styles';
+import type { TreeCanvasLinkPresence } from './TreeCanvasLinkPath';
 import type { useThemeSharedProps } from '@hooks/useTheme';
 import type { KeyboardEvent, ReactNode } from 'react';
 
@@ -43,6 +48,8 @@ export type TreeCanvasProps<T> = {
    * a map that are not items like the rest (`layoutTree`'s `groups`).
    */
   groups?: boolean;
+  /** With `groups`: frames in rows that make the whole about this wide for its height (`layoutTree`'s `groupsAspect`). */
+  groupsAspect?: number;
   minZoom?: number;
   maxZoom?: number;
   selectedId?: string;
@@ -58,6 +65,22 @@ export type TreeCanvasProps<T> = {
   onToggleCollapsed?: (id: string) => void;
   /** While set, every other item is dimmed — what a search found, say. */
   highlightIds?: ReadonlySet<string>;
+  /**
+   * Relations between items anywhere in the forest, drawn over the tree's own connectors: each a curve with an arrow, in
+   * its tone. Those of the selected item stand out and every other steps back; an end folded away is drawn at the item
+   * that holds it.
+   */
+  links?: readonly TreeCanvasLink[];
+  /**
+   * `all` draws every link, the focused item's forward; `focus` draws only the links of the item selected — or, with
+   * none selected, of the one under the pointer: a map with hundreds of relations stays readable.
+   */
+  linkMode?: 'all' | 'focus';
+  /**
+   * The links an item brings forward when it is selected or pointed at, by their ids: those that touch it, unless said
+   * — a chain of them, say, from a page through what it runs to what that reaches.
+   */
+  linksOf?: (id: string) => ReadonlySet<string>;
   /** Brought into view whenever it changes, unless it is on screen already. */
   revealId?: string;
   /** What the drop zone for the top level says. */
@@ -69,6 +92,22 @@ export type TreeCanvasProps<T> = {
 } & useThemeSharedProps<typeof TreeCanvasStyles, typeof variantKeys>;
 
 const ZOOM_STEP = 1.2;
+
+/**
+ * How a link moves, for whoever has not asked for less motion: drawn from its start as it is brought forward, its arrow
+ * arriving after it, and — the one pointed at — light running along it.
+ */
+const LINK_MOTION = `
+@keyframes tree-canvas-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes tree-canvas-flow { to { stroke-dashoffset: -28; } }
+@keyframes tree-canvas-arrive { from { opacity: 0; } }
+@media (prefers-reduced-motion: no-preference) {
+  .tree-canvas-draw { stroke-dasharray: 1; animation: tree-canvas-draw 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .tree-canvas-head { animation: tree-canvas-arrive 0.3s ease-out 0.3s both; }
+  .tree-canvas-flow { animation: tree-canvas-flow 0.9s linear infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .tree-canvas-flow { display: none; } }
+`;
 
 /** The way from the top level down to an item: every ancestor's id, and its own. */
 const pathTo = <T,>(byId: Map<string, LaidOutNode<T>>, id: string | undefined): Set<string> => {
@@ -96,6 +135,7 @@ const TreeCanvas = <T,>({
   gapY = 64,
   columnSize,
   groups = false,
+  groupsAspect,
   minZoom = 0.1,
   maxZoom = 2,
   selectedId,
@@ -106,6 +146,9 @@ const TreeCanvas = <T,>({
   collapsedIds,
   onToggleCollapsed,
   highlightIds,
+  links,
+  linkMode = 'all',
+  linksOf,
   revealId,
   rootDropLabel = 'Move to the top level',
   ariaLabel = 'Tree',
@@ -115,17 +158,22 @@ const TreeCanvas = <T,>({
 }: TreeCanvasProps<T>) => {
   const classNameTheme = useTheme<typeof TreeCanvasStyles, typeof variantKeys>('TreeCanvas', {
     className,
-    componentKey: ['root', 'layer', 'edges', 'group', 'groupDropTarget']
+    componentKey: ['root', 'layer', 'edges']
   });
   const rootRef = useRef<HTMLDivElement>(null);
   const rootDropRef = useRef<HTMLDivElement>(null);
   const collapsed = useMemo(() => new Set(collapsedIds), [collapsedIds]);
   const layout = useMemo(
-    () => layoutTree(items, { nodeWidth, nodeHeight, gapX, gapY, columnSize, collapsed, groups }),
-    [collapsed, columnSize, gapX, gapY, items, nodeHeight, nodeWidth, groups]
+    () => layoutTree(items, { nodeWidth, nodeHeight, gapX, gapY, columnSize, collapsed, groups, groupsAspect }),
+    [collapsed, columnSize, gapX, gapY, items, nodeHeight, nodeWidth, groups, groupsAspect]
   );
   const byId = useMemo(() => new Map(layout.nodes.map(node => [node.item.id, node])), [layout.nodes]);
   const selectedPath = useMemo(() => pathTo(byId, selectedId), [byId, selectedId]);
+  const [hoveredId, setHoveredId] = useState<string>();
+  const laidLinks = useMemo(
+    () => (links ? layoutLinks(links, items, layout.nodes, nodeWidth, nodeHeight) : []),
+    [items, layout.nodes, links, nodeHeight, nodeWidth]
+  );
 
   const handleBackgroundClick = useCallback(() => onSelect?.(undefined), [onSelect]);
 
@@ -230,6 +278,49 @@ const TreeCanvas = <T,>({
   const draggedParent = drag ? byId.get(drag.id)?.parentId : undefined;
   const dropTargetId = drag?.target?.kind === 'item' ? drag.target.id : undefined;
   const isDimmed = (id: string) => highlightIds !== undefined && !highlightIds.has(id);
+  // What the links are drawn for: the item selected, else the one under the pointer.
+  // The links an item brings forward: its own (`linksOf`), or those that touch it.
+  const linksFor = useCallback(
+    (id: string): ReadonlySet<string> =>
+      linksOf
+        ? linksOf(id)
+        : new Set(laidLinks.filter(link => link.from === id || link.to === id).map(link => link.id)),
+    [laidLinks, linksOf]
+  );
+  const selectedLinks = useMemo(() => (selectedId ? linksFor(selectedId) : undefined), [linksFor, selectedId]);
+  // The item under the pointer: what it is part of stands out — inside the selection's, more still.
+  const hoveredLinks = useMemo(
+    () => (hoveredId && hoveredId !== selectedId ? linksFor(hoveredId) : undefined),
+    [hoveredId, linksFor, selectedId]
+  );
+  // Pointing at part of the selection's chain singles that part out, and the rest of it steps back.
+  const singled = useMemo(
+    () => (selectedLinks && hoveredLinks ? [...hoveredLinks].some(id => selectedLinks.has(id)) : false),
+    [hoveredLinks, selectedLinks]
+  );
+  const presenceOf = (link: LaidOutLink): TreeCanvasLinkPresence => {
+    if (selectedLinks) {
+      if (!selectedLinks.has(link.id)) {
+        return 'muted';
+      }
+
+      if (!singled) {
+        return 'highlighted';
+      }
+
+      return hoveredLinks?.has(link.id) ? 'emphasized' : 'normal';
+    }
+
+    if (hoveredLinks) {
+      return hoveredLinks.has(link.id) ? 'highlighted' : 'muted';
+    }
+
+    return isDimmed(link.from) || isDimmed(link.to) ? 'muted' : 'normal';
+  };
+  const drawnLinks =
+    linkMode === 'focus'
+      ? laidLinks.filter(link => selectedLinks?.has(link.id) ?? hoveredLinks?.has(link.id) ?? false)
+      : laidLinks;
 
   return (
     <div
@@ -256,12 +347,7 @@ const TreeCanvas = <T,>({
         }}
       >
         {layout.groups.map(group => (
-          <div
-            key={group.id}
-            className={group.id === dropTargetId ? classNameTheme.groupDropTarget : classNameTheme.group}
-            style={{ left: group.x, top: group.y, width: group.width, height: group.height }}
-            aria-hidden
-          />
+          <TreeCanvasGroup key={group.id} group={group} dropTarget={group.id === dropTargetId} />
         ))}
         <svg className={classNameTheme.edges} width={layout.width} height={layout.height} aria-hidden>
           {layout.edges.map(edge => (
@@ -273,6 +359,21 @@ const TreeCanvas = <T,>({
             />
           ))}
         </svg>
+        {drawnLinks.length > 0 && (
+          <svg className={classNameTheme.edges} width={layout.width} height={layout.height} aria-hidden>
+            <style>{LINK_MOTION}</style>
+            {drawnLinks.map(link => (
+              <TreeCanvasLinkPath
+                key={link.id}
+                path={link.path}
+                head={link.head}
+                tone={link.tone}
+                dashed={link.dashed}
+                presence={presenceOf(link)}
+              />
+            ))}
+          </svg>
+        )}
         {layout.nodes.map(node => {
           const dragging = drag?.id === node.item.id;
           const state: TreeCanvasNodeState = {
@@ -299,6 +400,7 @@ const TreeCanvas = <T,>({
               onPointerDown={handleNodePointerDown}
               onActivate={onActivate}
               onToggle={onToggleCollapsed}
+              onHover={links ? setHoveredId : undefined}
               heading={groups && node.depth === 0}
             >
               {renderNode(node.item, state)}

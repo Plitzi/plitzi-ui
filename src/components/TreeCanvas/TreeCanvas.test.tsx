@@ -105,6 +105,127 @@ describe('TreeCanvas', () => {
     expect(onMove).toHaveBeenCalledWith('home', 'shop');
   });
 
+  it('takes no drop in the frame of a group whose heading holds nothing that moves', () => {
+    const onMove = vi.fn();
+    renderCanvas({
+      groups: true,
+      onMove,
+      items: [
+        { id: 'space', data: 'Space', container: true, children: [{ id: 'home', data: 'Home' }] },
+        { id: 'server', data: 'Server', children: [{ id: 'job', data: 'Job', movable: false }] }
+      ]
+    });
+
+    const home = { x: PADDING + 56 + 10, y: PADDING + 89 + 10 };
+    fireEvent.pointerDown(screen.getByText('Home'), { button: 0, clientX: home.x, clientY: home.y });
+    pointer('pointermove', PADDING + 220, PADDING + 150);
+    pointer('pointerup', PADDING + 220, PADDING + 150);
+    expect(onMove).not.toHaveBeenCalled();
+  });
+
+  it('selects an item that does not move when it is pressed, and never drags it', () => {
+    const onMove = vi.fn();
+    const onSelect = vi.fn();
+    renderCanvas({
+      onMove,
+      onSelect,
+      items: [
+        { id: 'folder', data: 'Folder', container: true, children: [{ id: 'inside', data: 'Inside' }] },
+        { id: 'page', data: 'Page', movable: false }
+      ]
+    });
+    const page = { x: PADDING + 32 + 10, y: PADDING + 10 };
+
+    fireEvent.pointerDown(screen.getByText('Page'), { button: 0, clientX: page.x, clientY: page.y });
+    pointer('pointermove', PADDING + 178, PADDING + 10);
+    expect(screen.queryByText('Folder — drop here', { exact: false })).toBeNull();
+    pointer('pointerup', PADDING + 178, PADDING + 10);
+    expect(onMove).not.toHaveBeenCalled();
+    expect(onSelect).toHaveBeenLastCalledWith('page');
+  });
+
+  it('draws a link between any two items, the selected item’s standing out and every other stepping back', () => {
+    const links = [
+      { id: 'page-inside', from: 'page', to: 'inside', tone: 'primary' as const },
+      { id: 'inside-page', from: 'inside', to: 'page', dashed: true }
+    ];
+    const { container, rerender } = renderCanvas({ links });
+    const drawn = () => [...container.querySelectorAll('[data-tree-canvas-link]')];
+
+    expect(drawn().map(link => link.getAttribute('data-tree-canvas-link'))).toEqual(['normal', 'normal']);
+    expect(drawn()[0].getAttribute('data-tone')).toBe('primary');
+    expect(drawn()[1].getAttribute('data-dashed')).toBe('true');
+
+    rerender(
+      <TreeCanvas<string>
+        testId="canvas"
+        items={items}
+        renderNode={item => <span>{item.data}</span>}
+        {...SIZE}
+        links={[...links, { id: 'folder-page', from: 'folder', to: 'page' }]}
+        selectedId="inside"
+      />
+    );
+    expect(drawn().map(link => link.getAttribute('data-tree-canvas-link'))).toEqual([
+      'highlighted',
+      'highlighted',
+      'muted'
+    ]);
+  });
+
+  it('draws, in focus mode, only the links of the item selected or under the pointer', () => {
+    const links = [
+      { id: 'page-inside', from: 'page', to: 'inside' },
+      { id: 'folder-page', from: 'folder', to: 'page' }
+    ];
+    const { container } = renderCanvas({ links, linkMode: 'focus' });
+    const drawn = () =>
+      [...container.querySelectorAll('[data-tree-canvas-link]')].map(link =>
+        link.getAttribute('data-tree-canvas-link')
+      );
+
+    expect(drawn()).toEqual([]);
+
+    fireEvent.pointerEnter(container.querySelector('[data-tree-canvas-node="inside"]') as Element);
+    expect(drawn()).toEqual(['highlighted']);
+
+    fireEvent.pointerLeave(container.querySelector('[data-tree-canvas-node="inside"]') as Element);
+    expect(drawn()).toEqual([]);
+  });
+
+  it('brings forward the links an item says are its own, a chain past its neighbours included', () => {
+    const links = [
+      { id: 'a', from: 'page', to: 'inside' },
+      { id: 'b', from: 'inside', to: 'folder' }
+    ];
+    const { container } = renderCanvas({
+      links,
+      selectedId: 'page',
+      linksOf: id => new Set(id === 'page' ? ['a', 'b'] : [])
+    });
+
+    expect(
+      [...container.querySelectorAll('[data-tree-canvas-link]')].map(link => link.getAttribute('data-tree-canvas-link'))
+    ).toEqual(['highlighted', 'highlighted']);
+  });
+
+  it('singles out, inside a selection, the links of the item under the pointer — light running along them — and the rest step back', () => {
+    const links = [
+      { id: 'page-inside', from: 'page', to: 'inside' },
+      { id: 'page-folder', from: 'page', to: 'folder' }
+    ];
+    const { container } = renderCanvas({ links, selectedId: 'page' });
+    const presence = () =>
+      [...container.querySelectorAll('[data-tree-canvas-link]')].map(link =>
+        link.getAttribute('data-tree-canvas-link')
+      );
+
+    expect(presence()).toEqual(['highlighted', 'highlighted']);
+    fireEvent.pointerEnter(container.querySelector('[data-tree-canvas-node="inside"]') as Element);
+    expect(presence()).toEqual(['emphasized', 'normal']);
+    expect(container.querySelectorAll('.tree-canvas-flow')).toHaveLength(1);
+  });
+
   it('moves an item dropped onto a container into it, and nothing dropped onto nothing', () => {
     const onMove = vi.fn();
     renderCanvas({ onMove });
@@ -197,5 +318,7 @@ describe('TreeCanvas', () => {
 
     expect(screen.getByText('Folder — dimmed')).toBeDefined();
     expect(screen.queryByText('Page — dimmed')).toBeNull();
+    expect(document.querySelector('[data-tree-canvas-node="folder"]')?.getAttribute('data-dimmed')).toBe('true');
+    expect(document.querySelector('[data-tree-canvas-node="page"]')?.hasAttribute('data-dimmed')).toBe(false);
   });
 });

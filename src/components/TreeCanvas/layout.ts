@@ -2,9 +2,16 @@ export type TreeCanvasItem<T> = {
   id: string;
   data: T;
   children?: TreeCanvasItem<T>[];
-  /** Whether other items may be dropped into it. */
+  /** Whether other items may be dropped into it — and, at the top level of groups, into its frame. */
   container?: boolean;
+  /** `false`: pressed, it is selected, never dragged — an item the map shows but does not file. */
+  movable?: boolean;
+  /** At the top level of groups: its frame's tint, so frames of different kinds never read as one. */
+  tone?: TreeCanvasFrameTone;
 };
+
+/** A group frame's tint: the same names as a link's tones. */
+export type TreeCanvasFrameTone = 'neutral' | 'primary' | 'success' | 'warning' | 'danger' | 'info';
 
 export type TreeCanvasLayoutOptions = {
   nodeWidth: number;
@@ -24,6 +31,14 @@ export type TreeCanvasLayoutOptions = {
    * what it holds inside it, with no connector from the heading, which the frame already says.
    */
   groups?: boolean;
+  /**
+   * With `groups`: the frames laid in rows that make the whole about this wide for its height — `16 / 10`, a screen —
+   * instead of one row that grows to the right with every frame. A frame is never split; one wider than the row has a
+   * row of its own.
+   */
+  groupsAspect?: number;
+  /** The width a row of frames may take before the next starts: worked out from `groupsAspect`. */
+  groupsRowWidth?: number;
 };
 
 export type LaidOutNode<T> = {
@@ -40,7 +55,14 @@ export type LaidOutNode<T> = {
 export type LaidOutEdge = { id: string; from: string; to: string; path: string };
 
 /** A frame around a top-level item and everything under it, where the top level is groups. */
-export type LaidOutGroup = { id: string; x: number; y: number; width: number; height: number };
+export type LaidOutGroup = {
+  id: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  tone: TreeCanvasFrameTone;
+};
 
 export type TreeCanvasLayout<T> = {
   nodes: LaidOutNode<T>[];
@@ -120,6 +142,25 @@ const isLeaf = <T>(item: TreeCanvasItem<T>) => (item.children ?? []).length === 
  */
 export const layoutTree = <T>(items: TreeCanvasItem<T>[], options: TreeCanvasLayoutOptions): TreeCanvasLayout<T> => {
   const { nodeWidth, nodeHeight, gapX, gapY, gapStack = 16, columnSize = 6, collapsed, groups = false } = options;
+  if (groups && options.groupsAspect !== undefined && options.groupsRowWidth === undefined) {
+    // Rows of every width from the widest frame's to all of them in one, the one whose whole comes nearest the aspect
+    // asked for: rows leave gaps under their shorter frames, so no width worked out from the frames' area lands on it.
+    const target = options.groupsAspect;
+    const row = layoutTree(items, { ...options, groupsAspect: undefined });
+    const widest = row.groups.reduce((most, frame) => Math.max(most, frame.width), 0);
+    const steps = 24;
+    const off = (layout: TreeCanvasLayout<T>) => Math.abs(Math.log(layout.width / Math.max(1, layout.height) / target));
+
+    return Array.from({ length: steps + 1 }, (_, step) => widest + ((row.width - widest) * step) / steps).reduce(
+      (best, rowWidth) => {
+        const candidate = layoutTree(items, { ...options, groupsRowWidth: rowWidth });
+
+        return off(candidate) < off(best) ? candidate : best;
+      },
+      row
+    );
+  }
+
   const shown = (item: TreeCanvasItem<T>) => (collapsed?.has(item.id) ? [] : (item.children ?? []));
   const columnWidth = COLUMN_INDENT + nodeWidth;
   const rowStep = nodeHeight + gapStack;
@@ -238,18 +279,29 @@ export const layoutTree = <T>(items: TreeCanvasItem<T>[], options: TreeCanvasLay
     return { nodes, edges, groups: [], width: contentWidth(items), height };
   }
 
-  // Side by side, each frame as wide as what it holds and as tall as its deepest item.
+  // Side by side, each frame as wide as what it holds and as tall as its deepest item — in rows, when a row is bounded.
+  const rowWidth = options.groupsRowWidth ?? Infinity;
   const frames: LaidOutGroup[] = [];
   let left = 0;
+  let top = 0;
+  let rowHeight = 0;
+  let width = 0;
   for (const item of items) {
     const children = shown(item);
     const inner = Math.max(nodeWidth, contentWidth(children));
+    const frameWidth = inner + GROUP_PADDING * 2;
+    if (left > 0 && left + frameWidth > rowWidth) {
+      top += rowHeight + gapY;
+      left = 0;
+      rowHeight = 0;
+    }
+
     const heading: LaidOutNode<T> = {
       item,
       parentId: null,
       depth: 0,
       x: left + GROUP_PADDING,
-      y: GROUP_PADDING,
+      y: top + GROUP_PADDING,
       childCount: (item.children ?? []).length,
       collapsed: collapsed?.has(item.id) ?? false
     };
@@ -259,17 +311,19 @@ export const layoutTree = <T>(items: TreeCanvasItem<T>[], options: TreeCanvasLay
     const bottom = nodes
       .slice(first)
       .reduce((most, node) => Math.max(most, node.y + nodeHeight), heading.y + nodeHeight);
-    const width = inner + GROUP_PADDING * 2;
-    frames.push({ id: item.id, x: left, y: 0, width, height: bottom + GROUP_PADDING });
-    left += width + gapX;
+    const frameHeight = bottom + GROUP_PADDING - top;
+    frames.push({ id: item.id, x: left, y: top, width: frameWidth, height: frameHeight, tone: item.tone ?? 'neutral' });
+    rowHeight = Math.max(rowHeight, frameHeight);
+    width = Math.max(width, left + frameWidth);
+    left += frameWidth + gapX;
   }
 
   return {
     nodes,
     edges,
     groups: frames,
-    width: Math.max(0, left - gapX),
-    height: frames.reduce((most, frame) => Math.max(most, frame.height), 0)
+    width,
+    height: frames.reduce((most, frame) => Math.max(most, frame.y + frame.height), 0)
   };
 };
 

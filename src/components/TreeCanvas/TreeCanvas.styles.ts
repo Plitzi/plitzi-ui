@@ -7,7 +7,30 @@ export const variantKeys = {
   active: [true, false],
   highlighted: [true, false],
   dimmed: [true, false],
-  heading: [true, false]
+  heading: [true, false],
+  dashed: [true, false],
+  tone: ['neutral', 'primary', 'success', 'warning', 'danger', 'info'],
+  presence: ['normal', 'highlighted', 'emphasized', 'muted']
+} as const;
+
+/** A link's curve by its tone — readable in light and in dark. */
+const LINK_STROKES = {
+  neutral: 'stroke-zinc-400 dark:stroke-zinc-500',
+  primary: 'stroke-primary-500 dark:stroke-primary-400',
+  success: 'stroke-emerald-500 dark:stroke-emerald-400',
+  warning: 'stroke-amber-500 dark:stroke-amber-400',
+  danger: 'stroke-red-500 dark:stroke-red-400',
+  info: 'stroke-sky-500 dark:stroke-sky-400'
+} as const;
+
+/** Its arrow, in the same colour. */
+const LINK_FILLS = {
+  neutral: 'fill-zinc-400 dark:fill-zinc-500',
+  primary: 'fill-primary-500 dark:fill-primary-400',
+  success: 'fill-emerald-500 dark:fill-emerald-400',
+  warning: 'fill-amber-500 dark:fill-amber-400',
+  danger: 'fill-red-500 dark:fill-red-400',
+  info: 'fill-sky-500 dark:fill-sky-400'
 } as const;
 
 export const STYLES_COMPONENT_NAME = 'TreeCanvas';
@@ -18,9 +41,51 @@ export default {
   ),
   layer: cva('absolute top-0 left-0 origin-top-left'),
   edges: cva('absolute top-0 left-0 overflow-visible pointer-events-none'),
-  // A group's frame, behind what it holds: a surface of its own over the dotted canvas, never something to grab.
+  // Over the tree's own connectors and under the items: a relation reads as crossing the map, never over a card. One
+  // presence at a time — its item's selected, another's selected (or out of a search), or nothing said.
+  link: cva('fill-none [stroke-linecap:round] transition-[opacity,stroke-width] duration-300 ease-out', {
+    variants: {
+      tone: LINK_STROKES,
+      dashed: { true: '[stroke-dasharray:6_5]', false: '' },
+      presence: {
+        // Faint until an item is selected: on a map with hundreds of relations, all of them at once are only texture.
+        normal: 'opacity-25 [stroke-width:1.5]',
+        highlighted: 'opacity-100 [stroke-width:2.5]',
+        // The path under the pointer inside a selection's: the one flow out of the several a page has.
+        emphasized: 'opacity-100 [stroke-width:3.5]',
+        muted: 'opacity-10 [stroke-width:1.5]'
+      }
+    },
+    defaultVariants: { tone: 'neutral', dashed: false, presence: 'normal' }
+  }),
+  linkHead: cva('transition-opacity duration-300 ease-out', {
+    variants: {
+      tone: LINK_FILLS,
+      presence: { normal: 'opacity-25', highlighted: 'opacity-100', emphasized: 'opacity-100', muted: 'opacity-10' }
+    },
+    defaultVariants: { tone: 'neutral', presence: 'normal' }
+  }),
+  // Over an emphasized link, light dashes running from its start to its arrow: which way it goes, and that it is the one.
+  linkFlow: cva(
+    'fill-none [stroke-linecap:round] [stroke-width:2] [stroke-dasharray:2_12] stroke-white/80 dark:stroke-white/70'
+  ),
+  // A group's frame, behind what it holds: a surface of its own over the dotted canvas, never something to grab — tinted
+  // by its kind, so a map's frames of pages and of what they run never read as one.
   group: cva(
-    'absolute pointer-events-none rounded-2xl border border-ui-line-strong bg-ui-raised transition-[left,top,width,height] duration-200 ease-out dark:bg-black/25'
+    'absolute pointer-events-none rounded-2xl border transition-[left,top,width,height] duration-200 ease-out',
+    {
+      variants: {
+        tone: {
+          neutral: 'border-ui-line-strong bg-ui-raised dark:bg-black/25',
+          primary: 'border-primary-200 bg-primary-50/70 dark:border-primary-400/25 dark:bg-primary-400/[0.07]',
+          info: 'border-sky-200 bg-sky-50/70 dark:border-sky-400/25 dark:bg-sky-400/[0.07]',
+          success: 'border-emerald-200 bg-emerald-50/70 dark:border-emerald-400/25 dark:bg-emerald-400/[0.07]',
+          warning: 'border-amber-200 bg-amber-50/70 dark:border-amber-400/25 dark:bg-amber-400/[0.07]',
+          danger: 'border-red-200 bg-red-50/70 dark:border-red-400/25 dark:bg-red-400/[0.07]'
+        }
+      },
+      defaultVariants: { tone: 'neutral' }
+    }
   ),
   // The frame something dragged would land in.
   groupDropTarget: cva(
