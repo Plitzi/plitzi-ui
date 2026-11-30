@@ -21,10 +21,14 @@ const items: TreeCanvasItem<string>[] = [
 ];
 
 describe('linkPath', () => {
-  it('leaves and arrives on the sides that face each other, beside or under', () => {
+  it('leaves and arrives by the sides, beside or one above the other — never through the cards between', () => {
     expect(linkPath({ x: 0, y: 0 }, { x: 300, y: 0 }, 100, 50).path).toMatch(/^M 100 25 C .* 300 25$/);
     expect(linkPath({ x: 300, y: 0 }, { x: 0, y: 0 }, 100, 50).path).toMatch(/^M 300 25 C .* 100 25$/);
-    expect(linkPath({ x: 0, y: 0 }, { x: 20, y: 200 }, 100, 50).path).toMatch(/^M 50 50 C .* 70 200$/);
+    // One above the other: out of a side and into the same one, round the column — the side facing where it comes from.
+    expect(linkPath({ x: 0, y: 0 }, { x: 20, y: 200 }, 100, 50).path).toMatch(/^M 0 25 C -\d+ 25 -\d+ 225 20 225$/);
+    expect(linkPath({ x: 20, y: 0 }, { x: 0, y: 200 }, 100, 50).path).toMatch(
+      /^M 120 25 C 1\d\d 25 1\d\d 225 100 225$/
+    );
   });
 });
 

@@ -99,14 +99,20 @@ const ZOOM_STEP = 1.2;
  */
 const LINK_MOTION = `
 @keyframes tree-canvas-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes tree-canvas-flow { to { stroke-dashoffset: -28; } }
+@keyframes tree-canvas-march { to { stroke-dashoffset: -34; } }
+@keyframes tree-canvas-pulse { from { stroke-dashoffset: 0.08; opacity: 1; } 85% { opacity: 1; } to { stroke-dashoffset: -1; opacity: 0; } }
+@keyframes tree-canvas-glow { from { opacity: 0.12; } to { opacity: 0.32; } }
 @keyframes tree-canvas-arrive { from { opacity: 0; } }
+.tree-canvas-pulse, .tree-canvas-pulse-fast { stroke-dasharray: 0.08 2; stroke-dashoffset: 0.08; }
 @media (prefers-reduced-motion: no-preference) {
-  .tree-canvas-draw { stroke-dasharray: 1; animation: tree-canvas-draw 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
-  .tree-canvas-head { animation: tree-canvas-arrive 0.3s ease-out 0.3s both; }
-  .tree-canvas-flow { animation: tree-canvas-flow 0.9s linear infinite; }
+  .tree-canvas-draw { stroke-dasharray: 1; animation: tree-canvas-draw 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .tree-canvas-head { animation: tree-canvas-arrive 0.35s ease-out 0.6s both; }
+  .tree-canvas-march { stroke-dasharray: 10 7; animation: tree-canvas-march 0.8s linear infinite; }
+  .tree-canvas-pulse { animation: tree-canvas-pulse 2.2s cubic-bezier(0.45, 0, 0.55, 1) 0.9s infinite; }
+  .tree-canvas-pulse-fast { animation: tree-canvas-pulse 1.1s cubic-bezier(0.45, 0, 0.55, 1) infinite; }
+  .tree-canvas-glow { animation: tree-canvas-glow 1.2s ease-in-out infinite alternate; }
 }
-@media (prefers-reduced-motion: reduce) { .tree-canvas-flow { display: none; } }
+@media (prefers-reduced-motion: reduce) { .tree-canvas-pulse, .tree-canvas-pulse-fast { display: none; } }
 `;
 
 /** The way from the top level down to an item: every ancestor's id, and its own. */

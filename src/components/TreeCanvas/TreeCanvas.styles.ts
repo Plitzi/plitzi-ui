@@ -65,10 +65,11 @@ export default {
     },
     defaultVariants: { tone: 'neutral', presence: 'normal' }
   }),
-  // Over an emphasized link, light dashes running from its start to its arrow: which way it goes, and that it is the one.
-  linkFlow: cva(
-    'fill-none [stroke-linecap:round] [stroke-width:2] [stroke-dasharray:2_12] stroke-white/80 dark:stroke-white/70'
-  ),
+  // Under an emphasized link, a soft glow of its own colour: the one, among the selection's.
+  linkHalo: cva('fill-none [stroke-linecap:round] [stroke-width:12] opacity-20', { variants: { tone: LINK_STROKES } }),
+  // Along a link brought forward, a thicker stretch of its own colour travelling from its start to its arrow: which way
+  // it goes, seen in any tone — a lighter dash on a bright line was lost on amber.
+  linkPulse: cva('fill-none [stroke-linecap:round] [stroke-width:5]', { variants: { tone: LINK_STROKES } }),
   // A group's frame, behind what it holds: a surface of its own over the dotted canvas, never something to grab — tinted
   // by its kind, so a map's frames of pages and of what they run never read as one.
   group: cva(

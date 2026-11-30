@@ -223,7 +223,11 @@ describe('TreeCanvas', () => {
     expect(presence()).toEqual(['highlighted', 'highlighted']);
     fireEvent.pointerEnter(container.querySelector('[data-tree-canvas-node="inside"]') as Element);
     expect(presence()).toEqual(['emphasized', 'normal']);
-    expect(container.querySelectorAll('.tree-canvas-flow')).toHaveLength(1);
+    // The one pointed at marches, with its glow; every link brought forward carries a pulse along it.
+    expect(container.querySelectorAll('.tree-canvas-march')).toHaveLength(1);
+    expect(container.querySelectorAll('.tree-canvas-glow')).toHaveLength(1);
+    expect(container.querySelectorAll('.tree-canvas-pulse-fast')).toHaveLength(1);
+    expect(container.querySelectorAll('.tree-canvas-pulse')).toHaveLength(0);
   });
 
   it('moves an item dropped onto a container into it, and nothing dropped onto nothing', () => {

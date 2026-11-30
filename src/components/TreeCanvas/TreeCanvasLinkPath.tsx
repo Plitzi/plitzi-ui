@@ -21,20 +21,30 @@ export type TreeCanvasLinkPathProps = {
 /** One link: its curve, and the arrow where it arrives. */
 const TreeCanvasLinkPath = ({ path, head, tone, dashed, presence }: TreeCanvasLinkPathProps) => {
   const classNames = useTheme<typeof TreeCanvasStyles, typeof variantKeys>('TreeCanvas', {
-    componentKey: ['link', 'linkHead', 'linkFlow'],
+    componentKey: ['link', 'linkHead', 'linkHalo', 'linkPulse'],
     variants: { tone, dashed, presence }
   });
   const drawn = presence === 'highlighted' || presence === 'emphasized';
+  const emphasized = presence === 'emphasized';
+  // The line itself marches when it is the one pointed at; else, brought forward, it draws itself from its start.
+  const motion = emphasized ? 'tree-canvas-march' : drawn && !dashed ? 'tree-canvas-draw' : '';
 
   return (
     <g data-tree-canvas-link={presence} data-tone={tone} data-dashed={dashed || undefined}>
-      {/* Brought forward, a solid link draws itself from its start (`pathLength` 1: the dash is the whole length). */}
+      {emphasized && <path className={`${classNames.linkHalo} tree-canvas-glow`} d={path} />}
+      {/* `pathLength` 1 to draw itself: its dash is the whole length. */}
       <path
-        className={drawn && !dashed ? `${classNames.link} tree-canvas-draw` : classNames.link}
+        className={motion ? `${classNames.link} ${motion}` : classNames.link}
         d={path}
-        pathLength={drawn && !dashed ? 1 : undefined}
+        pathLength={motion === 'tree-canvas-draw' ? 1 : undefined}
       />
-      {presence === 'emphasized' && <path className={`${classNames.linkFlow} tree-canvas-flow`} d={path} />}
+      {drawn && !dashed && (
+        <path
+          className={`${classNames.linkPulse} ${emphasized ? 'tree-canvas-pulse-fast' : 'tree-canvas-pulse'}`}
+          d={path}
+          pathLength={1}
+        />
+      )}
       <path className={drawn ? `${classNames.linkHead} tree-canvas-head` : classNames.linkHead} d={head} />
     </g>
   );

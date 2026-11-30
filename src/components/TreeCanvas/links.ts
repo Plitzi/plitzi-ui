@@ -45,8 +45,8 @@ const headAt = (tip: Point, from: Point): string => {
 };
 
 /**
- * A curve from one node's box to another's, leaving and arriving on the sides that face each other: right to left when
- * one stands beside the other, bottom to top when one stands under it.
+ * A curve from one node's box to another's, always by their sides: right to left when one stands beside the other, and
+ * round the outside of the column when one stands above the other — never through the cards between them.
  */
 export const linkPath = (
   from: Pick<LaidOutNode<unknown>, 'x' | 'y'>,
@@ -68,14 +68,18 @@ export const linkPath = (
     };
   }
 
-  const downward = to.y > from.y;
-  const start = { x: from.x + nodeWidth / 2, y: downward ? from.y + nodeHeight : from.y };
-  const end = { x: to.x + nodeWidth / 2, y: downward ? to.y : to.y + nodeHeight };
-  const pull = Math.max(40, Math.abs(end.y - start.y) / 2) * (downward ? 1 : -1);
-  const second = { x: end.x, y: end.y - pull };
+  // One above the other: out of a side and into the same side, round the column's edge — straight down through the
+  // middle, a link ran behind every card stacked between them. The side faces where the link comes from; level, the
+  // right, away from the trunk a column of leaves hangs from on its left.
+  const rightSide = from.x >= to.x;
+  const start = { x: rightSide ? from.x + nodeWidth : from.x, y: from.y + nodeHeight / 2 };
+  const end = { x: rightSide ? to.x + nodeWidth : to.x, y: to.y + nodeHeight / 2 };
+  const reach = Math.max(36, Math.min(140, Math.abs(end.y - start.y) * 0.25));
+  const edge = rightSide ? Math.max(start.x, end.x) + reach : Math.min(start.x, end.x) - reach;
+  const second = { x: edge, y: end.y };
 
   return {
-    path: `M ${start.x} ${start.y} C ${start.x} ${start.y + pull} ${second.x} ${second.y} ${end.x} ${end.y}`,
+    path: `M ${start.x} ${start.y} C ${edge} ${start.y} ${second.x} ${second.y} ${end.x} ${end.y}`,
     head: headAt(end, second)
   };
 };
