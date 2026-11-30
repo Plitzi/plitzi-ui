@@ -247,9 +247,14 @@ describe('TreeCanvas', () => {
       );
     again('all');
     expect(screen.getByText('120%')).toBeDefined();
+    const layer = () => document.querySelector('.tree-canvas-enter');
+    const before = layer();
     again('one');
     // jsdom lays nothing out: a fit there is the canvas at its starting zoom.
     expect(screen.getByText('100%')).toBeDefined();
+    // Drawn anew, as one — never every piece easing from where it was.
+    expect(layer()).not.toBe(before);
+    expect(layer()?.getAttribute('data-fit-key')).toBe('one');
   });
 
   it('moves an item dropped onto a container into it, and nothing dropped onto nothing', () => {

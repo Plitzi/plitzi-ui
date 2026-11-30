@@ -117,6 +117,14 @@ const LINK_MOTION = `
 @media (prefers-reduced-motion: reduce) { .tree-canvas-pulse, .tree-canvas-pulse-fast { display: none; } }
 `;
 
+/** How what is shown arrives — as the canvas opens and whenever it changes whole: faded and lifted in, as one. */
+const LAYER_MOTION = `
+@keyframes tree-canvas-enter { from { opacity: 0; translate: 0 10px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .tree-canvas-enter { animation: tree-canvas-enter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+`;
+
 /** The way from the top level down to an item: every ancestor's id, and its own. */
 const pathTo = <T,>(byId: Map<string, LaidOutNode<T>>, id: string | undefined): Set<string> => {
   const path = new Set<string>();
@@ -348,8 +356,13 @@ const TreeCanvas = <T,>({
       onPointerDown={handleBackgroundPointerDown}
       onKeyDown={handleKeyDown}
     >
+      <style>{LAYER_MOTION}</style>
+      {/* What is shown changed whole (`fitKey`): drawn anew where it now is, arriving as one, rather than every frame,
+          card and link easing from where it was at its own pace — frames stretched round cards already in place. */}
       <div
-        className={classNameTheme.layer}
+        key={fitKey ?? 'layer'}
+        className={`${classNameTheme.layer} tree-canvas-enter`}
+        data-fit-key={fitKey}
         style={{
           width: layout.width,
           height: layout.height,
