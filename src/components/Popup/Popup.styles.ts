@@ -51,7 +51,9 @@ export default {
     }
   }),
   sidePanelItem: cva(''),
-  sidePanelItemHeader: cva('border-ui-line-strong border-solid mx-1.5 px-0', {
+  // The header's ground runs the panel's width, its words inset by the accordion's own padding: a margin round it left
+  // its hover ground short of the edges and flush against its title.
+  sidePanelItemHeader: cva('border-ui-line-strong border-solid', {
     variants: {
       expanded: {
         true: 'border-b',

@@ -57,7 +57,9 @@ export default {
       grow: true
     }
   }),
+  // An 8px strip straddling the line between two items — over both, so it is grabbed from either side — whose line
+  // shows on hover: a 4px one hidden until under the pointer was missed more often than found.
   itemDivider: cva(
-    'h-1 bg-primary-400 cursor-row-resize w-full opacity-0 hover:opacity-100 transition-opacity duration-200 translate-y-1/2'
+    'relative z-10 -my-1 h-2 w-full shrink-0 cursor-row-resize before:absolute before:inset-x-0 before:top-1/2 before:h-0.5 before:-translate-y-1/2 before:bg-primary-400 before:opacity-0 before:transition-opacity before:duration-200 hover:before:opacity-100'
   )
 };
