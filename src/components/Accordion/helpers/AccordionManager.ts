@@ -270,8 +270,10 @@ class AccordionManager {
     }
 
     this.dragging = true;
-    window.addEventListener('mousemove', this.onMouseMove);
-    window.addEventListener('mouseup', this.onMouseUp);
+    // Pointer events: a mouse, a finger or a pen — a touch screen, or a browser emulating one, sends no mouse events.
+    window.addEventListener('pointermove', this.onMouseMove);
+    window.addEventListener('pointerup', this.onMouseUp);
+    window.addEventListener('pointercancel', this.onMouseUp);
   }
 
   private stopDragging() {
@@ -280,8 +282,9 @@ class AccordionManager {
     }
 
     this.dragging = false;
-    window.removeEventListener('mousemove', this.onMouseMove);
-    window.removeEventListener('mouseup', this.onMouseUp);
+    window.removeEventListener('pointermove', this.onMouseMove);
+    window.removeEventListener('pointerup', this.onMouseUp);
+    window.removeEventListener('pointercancel', this.onMouseUp);
     this.updateDOMStyles(this.containerRef.current, { userSelect: '', cursor: '' });
     this.draggingData = null;
   }

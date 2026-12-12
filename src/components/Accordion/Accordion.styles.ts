@@ -60,6 +60,6 @@ export default {
   // An 8px strip straddling the line between two items — over both, so it is grabbed from either side — whose line
   // shows on hover: a 4px one hidden until under the pointer was missed more often than found.
   itemDivider: cva(
-    'relative z-10 -my-1 h-2 w-full shrink-0 cursor-row-resize before:absolute before:inset-x-0 before:top-1/2 before:h-0.5 before:-translate-y-1/2 before:bg-primary-400 before:opacity-0 before:transition-opacity before:duration-200 hover:before:opacity-100'
+    'relative z-10 -my-1 h-2 w-full shrink-0 cursor-row-resize touch-none before:absolute before:inset-x-0 before:top-1/2 before:h-0.5 before:-translate-y-1/2 before:bg-primary-400 before:opacity-0 before:transition-opacity before:duration-200 hover:before:opacity-100'
   )
 };

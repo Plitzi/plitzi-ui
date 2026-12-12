@@ -9,8 +9,11 @@ export const STYLES_COMPONENT_NAME = 'ContainerResizable';
 
 export default {
   root: cva('relative flex flex-col'),
-  rootInternal: cva('flex flex-col grow overflow-auto'),
-  handlerContainer: cva('absolute flex justify-center items-center z-40', {
+  // Never past its box: a width kept from a wider window (a side panel's) is held until the room for it is not there,
+  // then it gives way with the box instead of spilling past the window — a side panel's tabs with it.
+  rootInternal: cva('flex flex-col grow overflow-auto max-w-full'),
+  // `touch-none`: a finger on the edge resizes, never scrolls the page under it.
+  handlerContainer: cva('absolute flex justify-center items-center z-40 touch-none', {
     variants: {
       intent: {},
       position: {

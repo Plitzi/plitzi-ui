@@ -236,14 +236,18 @@ const ContainerResizable = ({
 
   useEffect(() => {
     if (direction) {
-      window.addEventListener('mousemove', handleMouseMove, false);
-      window.addEventListener('mouseup', handleMouseUp, false);
+      // Pointer events: a mouse, a finger or a pen — a touch screen, or a browser emulating one (its device toolbar),
+      // sends no mouse events while dragging.
+      window.addEventListener('pointermove', handleMouseMove, false);
+      window.addEventListener('pointerup', handleMouseUp, false);
+      window.addEventListener('pointercancel', handleMouseUp, false);
     }
 
     return () => {
       if (direction) {
-        window.removeEventListener('mousemove', handleMouseMove, false);
-        window.removeEventListener('mouseup', handleMouseUp, false);
+        window.removeEventListener('pointermove', handleMouseMove, false);
+        window.removeEventListener('pointerup', handleMouseUp, false);
+        window.removeEventListener('pointercancel', handleMouseUp, false);
       }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -268,7 +272,7 @@ const ContainerResizable = ({
         <div
           key={resizeHandle}
           className={ContainerResizableStyles.handlerContainer({ position: resizeHandle, hover: hoverMode })}
-          onMouseDown={handleMouseDown(resizeHandle)}
+          onPointerDown={handleMouseDown(resizeHandle)}
         >
           <div className={ContainerResizableStyles.handler({ position: resizeHandle })} />
         </div>
