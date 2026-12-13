@@ -11,10 +11,11 @@ export const variantKeys = {
 export const STYLES_COMPONENT_NAME = 'Sidebar';
 
 export default {
-  // Narrower on a narrow window (below 1280 px): 44 px still holds its 32-px entries, and the canvas gets the rest.
+  // Narrower on a narrow window (below 1280 px — `max-[1280px]` is `width < 1280px`, as the builder's panels read it):
+  // 44 px still holds its 32-px entries, and the canvas gets the rest.
   // Important: a consumer's stylesheet loaded after this one may say `w-14` again, and would win a tie.
   root: cva(
-    'flex flex-col gap-5 border-ui-line bg-ui-panel w-14 max-[1279px]:w-11! items-center overflow-y-auto shrink-0',
+    'flex flex-col gap-5 border-ui-line bg-ui-panel w-14 max-[1280px]:w-11! items-center overflow-y-auto shrink-0',
     {
       variants: {
         border: {
