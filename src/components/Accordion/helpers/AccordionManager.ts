@@ -99,13 +99,16 @@ class AccordionManager {
     this.resyncLayout();
     this.panels.push({ id, ref, active, hasManualSize, minSize, maxSize });
     this.panels = this.sortPanels(this.panels);
-    this.touch();
+    // Which panel can be resized against which is a question of the panels there are, not only of which are open: a
+    // panel joining after another gave the one before it something to resize against, and a stale answer left it with
+    // no divider — every panel closed and opened again one by one, and none could be resized until a reload.
+    this.touch(true);
   }
 
   unregister(id: string) {
     this.panels = this.panels.filter(p => p.id !== id);
     this.resyncLayout();
-    this.touch();
+    this.touch(true);
   }
 
   get(): Panel[];

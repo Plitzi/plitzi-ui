@@ -129,7 +129,15 @@ const AccordionItem = ({
     >
       {header}
       {isOpen && content}
-      {canResize && <div className={classNameTheme.itemDivider} onPointerDown={accordionManager.onResizeStart(id)} />}
+      {canResize && (
+        <div
+          role="separator"
+          aria-orientation="horizontal"
+          aria-label="Resize"
+          className={classNameTheme.itemDivider}
+          onPointerDown={accordionManager.onResizeStart(id)}
+        />
+      )}
     </Flex>
   );
 };
