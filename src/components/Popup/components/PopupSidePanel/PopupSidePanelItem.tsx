@@ -59,6 +59,9 @@ const PopupSidePanelItem = ({
     [id, onClickFloating]
   );
 
+  // What its buttons say they act on: the panel by its name, when its title is words.
+  const named = typeof title === 'string' && title !== '' ? title : 'this panel';
+
   return (
     <Accordion.Item key={id} id={id} grow className={classNameTheme.sidePanelItem} minSize={minSize} maxSize={maxSize}>
       <Accordion.Item.Header
@@ -74,6 +77,7 @@ const PopupSidePanelItem = ({
             border="none"
             className={classNameTheme.btn}
             title="Floating Popup"
+            aria-label={`Float ${named}`}
             onClick={handleClickFloating}
           >
             <Button.Icon icon="fas fa-window-restore" />
@@ -85,6 +89,7 @@ const PopupSidePanelItem = ({
           border="none"
           className={classNameTheme.btn}
           title="Hide"
+          aria-label={`Hide ${named}`}
           onClick={handleClickCollapse}
         >
           <Button.Icon icon={placement === 'left' ? 'fa-solid fa-angles-left' : 'fa-solid fa-angles-right'} />

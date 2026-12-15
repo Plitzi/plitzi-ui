@@ -102,6 +102,7 @@ const Popup = ({
           border="none"
           className={classNameTheme.btn}
           title="Left Sidebar"
+          aria-label="Put this panel in the left sidebar"
           onClick={handleClickEmbedLeft}
         >
           <Button.Icon icon="fa-solid fa-angles-left" />
@@ -118,6 +119,7 @@ const Popup = ({
           border="none"
           className={classNameTheme.btn}
           title="Right Sidebar"
+          aria-label="Put this panel in the right sidebar"
           onClick={handleClickEmbedRight}
         >
           <Button.Icon icon="fa-solid fa-angles-right" />
