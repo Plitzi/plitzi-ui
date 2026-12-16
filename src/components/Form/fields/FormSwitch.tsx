@@ -34,7 +34,8 @@ const FormSwitch = <T extends FieldValues, TName extends FieldPath<T>>(props: Fo
           <Switch
             {...props}
             ref={ref as unknown as RefObject<HTMLInputElement>}
-            value={value}
+            // The field holds the switch's state: shown as it is, never as the input's `value` text.
+            checked={value === true}
             name={name}
             error={fieldError?.message}
             onChange={onChangeMemo}

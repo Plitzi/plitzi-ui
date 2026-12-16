@@ -17,9 +17,10 @@ const FormCheckbox = <T extends FieldValues, TName extends FieldPath<T>>(props: 
   const { onChange: onChangeProp } = props;
 
   const handleChange = useCallback(
-    (onChange: (...event: any[]) => void) => (value: ChangeEvent<HTMLInputElement>) => {
-      onChange(value);
-      onChangeProp?.(value);
+    (onChange: (...event: any[]) => void) => (event: ChangeEvent<HTMLInputElement>) => {
+      // The field holds whether it is ticked, never the change event.
+      onChange(event.target.checked);
+      onChangeProp?.(event);
     },
     [onChangeProp]
   );
@@ -34,7 +35,7 @@ const FormCheckbox = <T extends FieldValues, TName extends FieldPath<T>>(props: 
           <Checkbox
             {...props}
             ref={ref as unknown as RefObject<HTMLInputElement>}
-            value={value}
+            checked={value === true}
             name={name}
             error={fieldError?.message}
             onChange={onChangeMemo}
