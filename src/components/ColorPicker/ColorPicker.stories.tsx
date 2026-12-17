@@ -41,6 +41,15 @@ export const Primary: Story = {
   }
 };
 
+// A variable the picker cannot read itself, painted as the colour the consumer reads it as.
+export const Variable: Story = {
+  args: {
+    allowVariables: true,
+    value: 'var(--brand)',
+    displayColor: '#5b3df5'
+  }
+};
+
 export const Error: Story = {
   args: {},
   render: args => (

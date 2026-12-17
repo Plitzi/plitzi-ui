@@ -24,6 +24,18 @@ describe('ColorPicker Tests', () => {
     expect(screen.getByLabelText('Background')).toHaveAttribute('id', 'background');
   });
 
+  // A variable is a colour only the consumer can read: its swatch shows the colour it is said to be, none when unsaid.
+  it('paints a variable it cannot read as the colour it is given for it', () => {
+    const { container, rerender } = render(<ColorPicker allowVariables value="var(--brand)" displayColor="#ff0000" />);
+    const painted = () =>
+      [...container.querySelectorAll<HTMLElement>('div[style]')].map(swatch => swatch.style.backgroundColor);
+
+    expect(painted()).toEqual(['rgb(255, 0, 0)', 'rgb(255, 0, 0)']);
+
+    rerender(<ColorPicker allowVariables value="var(--brand)" />);
+    expect(painted().filter(Boolean)).toEqual([]);
+  });
+
   it('describes its input with the error message', () => {
     render(<ColorPicker label="Background" error="Not a colour" />);
 

@@ -28,6 +28,11 @@ export type ColorPickerProps = {
   error?: ErrorMessageProps['message'] | ErrorMessageProps['error'];
   showAlpha?: boolean;
   allowVariables?: boolean;
+  /**
+   * The colour the swatch shows for a value the picker cannot read itself — a CSS variable, which the consumer knows the
+   * value of. Left out, such a value shows no colour.
+   */
+  displayColor?: string;
   required?: boolean;
   value?: string;
   delayOnChange?: number;
@@ -47,6 +52,7 @@ const ColorPicker = ({
   disabled = false,
   showAlpha = true,
   allowVariables = false,
+  displayColor,
   value = '#ffffff',
   error,
   size,
@@ -66,7 +72,16 @@ const ColorPicker = ({
   const parsedColor = useMemo(() => tinycolor(color), [color]);
   const alpha = useMemo(() => `${Math.round(parsedColor.getAlpha() * 100)}%`, [parsedColor]);
   const isValid = useMemo(() => parsedColor.isValid(), [parsedColor]);
-  const pureColor = useMemo(() => (isValid ? `#${parsedColor.toHex()}` : ''), [parsedColor, isValid]);
+  // What the swatch paints: the value, or — one the picker cannot read, as a variable — the colour the consumer read it as.
+  const shown = useMemo(() => {
+    if (isValid) {
+      return { pure: `#${parsedColor.toHex()}`, color };
+    }
+
+    const read = tinycolor(displayColor ?? '');
+
+    return read.isValid() ? { pure: `#${read.toHex()}`, color: displayColor ?? '' } : { pure: '', color: '' };
+  }, [isValid, parsedColor, color, displayColor]);
 
   useDidUpdateEffect(() => {
     setColor(value);
@@ -118,8 +133,8 @@ const ColorPicker = ({
       <div className={classNameTheme.inputColorContainer}>
         <ContainerFloating closeOnClick={false} containerTopOffset={5}>
           <ContainerFloating.Trigger className={classNameTheme.colorContainer}>
-            <div className="h-full grow basis-0" style={{ backgroundColor: pureColor }} />
-            <div className="h-full grow basis-0" style={{ backgroundColor: isValid ? color : '' }} />
+            <div className="h-full grow basis-0" style={{ backgroundColor: shown.pure }} />
+            <div className="h-full grow basis-0" style={{ backgroundColor: shown.color }} />
           </ContainerFloating.Trigger>
           <ContainerFloating.Content className="z-802">
             <Sketch color={color} onChange={handlePickerChange} />
