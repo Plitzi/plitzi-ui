@@ -36,6 +36,12 @@ describe('ColorPicker Tests', () => {
     expect(painted().filter(Boolean)).toEqual([]);
   });
 
+  it('takes no typing when disabled', () => {
+    render(<ColorPicker label="Background" disabled />);
+
+    expect(screen.getByLabelText('Background')).toBeDisabled();
+  });
+
   it('describes its input with the error message', () => {
     render(<ColorPicker label="Background" error="Not a colour" />);
 

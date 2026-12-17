@@ -131,7 +131,8 @@ const ColorPicker = ({
       // onClear={handleClickClear}
     >
       <div className={classNameTheme.inputColorContainer}>
-        <ContainerFloating closeOnClick={false} containerTopOffset={5}>
+        {/* Disabled, neither its swatch opens the picker nor its text is typed in: it was only drawn disabled. */}
+        <ContainerFloating closeOnClick={false} containerTopOffset={5} disabled={disabled}>
           <ContainerFloating.Trigger className={classNameTheme.colorContainer}>
             <div className="h-full grow basis-0" style={{ backgroundColor: shown.pure }} />
             <div className="h-full grow basis-0" style={{ backgroundColor: shown.color }} />
@@ -147,6 +148,7 @@ const ColorPicker = ({
           ref={ref}
           placeholder={placeholder}
           readOnly={readOnly}
+          disabled={disabled}
           required={required}
           className={classNameTheme.input}
           type="text"
