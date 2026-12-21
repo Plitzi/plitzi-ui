@@ -20,14 +20,16 @@ export default {
         custom: ''
       },
       size: {
-        xs: 'p-1.5 text-xs gap-1.5',
-        sm: 'p-2 text-sm gap-2',
+        // As tall as a Button of the same size beside it: its padding, its line, and a border on every badge.
+        xs: 'py-1 px-2 text-xs gap-1',
+        sm: 'py-1.5 px-3 text-sm gap-1.5',
         md: 'p-2.5 gap-2.5',
         lg: 'p-3 gap-3',
         xl: 'p-4 gap-4'
       },
       solid: {
-        true: '',
+        // A solid badge draws its border in no colour: one height with an outlined one, whose border is its intent's.
+        true: 'border border-transparent',
         false: ''
       }
     },
