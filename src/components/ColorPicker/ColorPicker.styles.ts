@@ -35,7 +35,8 @@ export default {
     {
       variants: {
         size: {
-          md: 'h-6 w-6',
+          // The swatch is the line's height: a taller one made the field taller than an input beside it.
+          md: 'h-5 w-5',
           sm: 'h-5 w-5',
           xs: 'h-4 w-4'
         },
@@ -58,7 +59,7 @@ export default {
         primary: 'bg-ui-raised text-ui-fg'
       },
       size: {
-        md: 'text-base',
+        md: 'text-sm',
         sm: 'text-sm',
         xs: 'text-xs',
         custom: ''
@@ -86,7 +87,7 @@ export default {
   alpha: cva('block whitespace-nowrap truncate basis-0 grow text-ui-fg', {
     variants: {
       size: {
-        md: '',
+        md: 'text-sm',
         sm: 'text-sm',
         xs: 'text-xs'
       }

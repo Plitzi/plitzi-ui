@@ -13,7 +13,7 @@ export default {
   root: cva('flex flex-col', {
     variants: {
       size: {
-        md: 'gap-1.5',
+        md: 'gap-1.5 text-sm',
         sm: 'gap-1 text-sm',
         xs: 'gap-1 text-xs',
         custom: ''
@@ -74,8 +74,8 @@ export default {
   listMessage: cva('text-ui-fg-subtle flex items-center justify-center shrink-0', {
     variants: {
       size: {
-        md: 'py-2',
-        sm: 'py-1.5 text-sm',
+        md: 'py-1.5 text-sm',
+        sm: 'py-1 text-sm',
         xs: 'py-1 text-xs',
         custom: ''
       }
@@ -111,7 +111,7 @@ export default {
           false: ''
         },
         size: {
-          md: 'px-2.5 py-1.5 gap-2',
+          md: 'px-3 py-1.5 gap-2',
           sm: 'px-2 py-1 gap-1.5',
           xs: 'px-1.5 py-1 gap-1',
           custom: ''
@@ -137,8 +137,8 @@ export default {
           false: ''
         },
         size: {
-          md: 'px-2.5 py-2 gap-2 text-sm',
-          sm: 'px-2 py-1.5 gap-1.5 text-sm',
+          md: 'px-3 py-1.5 gap-2 text-sm',
+          sm: 'px-2 py-1 gap-1.5 text-sm',
           xs: 'px-1.5 py-1 gap-1 text-xs',
           custom: ''
         }

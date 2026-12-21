@@ -25,7 +25,7 @@ export default {
         false: ''
       },
       size: {
-        md: '',
+        md: 'text-sm',
         sm: 'text-sm',
         xs: 'text-xs',
         custom: ''

@@ -22,7 +22,7 @@ export default {
         false: ''
       },
       size: {
-        md: 'gap-1.5',
+        md: 'gap-1.5 text-sm',
         sm: 'gap-1 text-sm',
         xs: 'gap-1 text-xs',
         custom: ''

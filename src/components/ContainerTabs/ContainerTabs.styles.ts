@@ -12,7 +12,7 @@ export default {
   content: cva('flex'),
   tabs: cva('flex bg-ui-raised border border-ui-line rounded-lg p-1 select-none gap-0.5'),
   tab: cva(
-    'flex items-center justify-center rounded-md basis-0 grow cursor-pointer py-1 px-3 text-sm font-medium transition-colors duration-150 select-none',
+    'flex items-center justify-center rounded-md basis-0 grow cursor-pointer px-3 font-medium transition-colors duration-150 select-none',
     {
       variants: {
         active: {
@@ -20,10 +20,11 @@ export default {
           false: 'text-ui-fg-subtle hover:text-ui-fg'
         },
         size: {
-          md: '',
-          sm: 'text-sm',
-          xs: 'text-xs',
-          custom: ''
+          // A step per size, as a list's rows have: sm and md were one height.
+          md: 'py-1.5 text-sm',
+          sm: 'py-1 text-sm',
+          xs: 'py-1 text-xs',
+          custom: 'py-1 text-sm'
         }
       },
       compoundVariants: [],

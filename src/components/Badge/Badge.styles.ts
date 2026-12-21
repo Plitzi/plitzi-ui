@@ -9,7 +9,7 @@ export const variantKeys = {
 export const STYLES_COMPONENT_NAME = 'Badge';
 
 export default {
-  root: cva('flex relative rounded-sm', {
+  root: cva('flex relative', {
     variants: {
       intent: {
         default: '',
@@ -21,11 +21,11 @@ export default {
       },
       size: {
         // As tall as a Button of the same size beside it: its padding, its line, and a border on every badge.
-        xs: 'py-1 px-2 text-xs gap-1',
-        sm: 'py-1.5 px-3 text-sm gap-1.5',
-        md: 'p-2.5 gap-2.5',
-        lg: 'p-3 gap-3',
-        xl: 'p-4 gap-4'
+        xs: 'py-1 px-2 text-xs gap-1 rounded-sm',
+        sm: 'py-1.5 px-3 text-sm gap-1.5 rounded-md',
+        md: 'py-2 px-4 text-sm gap-2 rounded-lg',
+        lg: 'p-3 gap-3 rounded-lg',
+        xl: 'p-4 gap-4 rounded-lg'
       },
       solid: {
         // A solid badge draws its border in no colour: one height with an outlined one, whose border is its intent's.
