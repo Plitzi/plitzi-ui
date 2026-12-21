@@ -141,7 +141,12 @@ const InputContainer = ({
             )}
             {loading && <Icon icon="fa-solid fa-sync fa-spin" className={classNameTheme.iconLoading} />}
             {!loading && clearable && !!value && (
-              <Icon className={classNameTheme.iconClear} icon="fa-solid fa-xmark" onClick={handleClickClear} />
+              <Icon
+                className={classNameTheme.iconClear}
+                icon="fa-solid fa-xmark"
+                title="Clear"
+                onClick={handleClickClear}
+              />
             )}
           </div>
         )}

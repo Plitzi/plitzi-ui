@@ -106,7 +106,9 @@ const CardHeader = ({
         </Flex>
       )}
       {!icon && content}
-      {closeable && <Icon icon="fa-solid fa-xmark" className={classNameTheme.headerCloseButton} onClick={onClose} />}
+      {closeable && (
+        <Icon icon="fa-solid fa-xmark" title="Close" className={classNameTheme.headerCloseButton} onClick={onClose} />
+      )}
     </Flex>
   );
 };

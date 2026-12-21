@@ -1,7 +1,7 @@
 import { createContext } from 'react';
 
 import type { ReactNode } from 'react';
-import type { Theme, ToastIcon, ToastPosition, TypeOptions } from 'react-toastify';
+import type { Theme, ToastIcon, ToastPosition, TypeOptions } from 'react-toastify/unstyled';
 
 export type ToastSettings = {
   appeareance?: TypeOptions;

@@ -1,13 +1,21 @@
 import clsx from 'clsx';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { ToastContainer, toast } from 'react-toastify';
+import { ToastContainer, toast } from 'react-toastify/unstyled';
 
 import ToastContext from './ToastContext';
 import { pageHidden, toastIdOf } from './utils';
 
 import type { ToastSettings } from './ToastContext';
 import type { ReactNode } from 'react';
-import type { Id, Theme, ToastContent, ToastIcon, ToastOptions, ToastPosition, TypeOptions } from 'react-toastify';
+import type {
+  Id,
+  Theme,
+  ToastContent,
+  ToastIcon,
+  ToastOptions,
+  ToastPosition,
+  TypeOptions
+} from 'react-toastify/unstyled';
 
 export type { ToastPosition, ToastIcon, Theme as ToastTheme, TypeOptions as ToastTypeOptions };
 
@@ -23,7 +31,8 @@ export type ToastProviderProps = {
 type Held = { content: ReactNode; settings: ToastSettings; toastId: string | undefined; endsAt: number };
 
 /**
- * Toasts, each living its time on the clock, seen or not.
+ * Toasts, each living its time on the clock, seen or not. The library's `unstyled` build: the kit's stylesheet carries its
+ * look (`Assets/index.scss`), and the other one writes a second copy into the page, over ours whatever ours says.
  *
  * A page in a background tab runs no animation, and a toast closes when its progress bar's animation ends — so every
  * toast said while nobody looked (a collaborator joining, a renewal, a save) waited there, and the tab came back full

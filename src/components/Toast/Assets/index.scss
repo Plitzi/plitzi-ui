@@ -1,7 +1,50 @@
 @mixin styles {
   @import 'react-toastify/dist/ReactToastify.css';
 
+  // Drawn with the UI's tokens, which follow the scheme: the library's own light toast stood white on a dark builder,
+  // in a grey and a blue of its own. Where the container sits is the app's (`--toastify-toast-top`, `-right`…).
+  .Toastify__toast-container {
+    --toastify-color-light: var(--color-ui-overlay);
+    --toastify-color-dark: var(--color-ui-overlay);
+    --toastify-text-color-light: var(--color-ui-fg);
+    --toastify-text-color-dark: var(--color-ui-fg);
+    --toastify-icon-color-info: var(--color-primary-ui);
+    --toastify-color-progress-light: var(--color-primary-ui);
+    --toastify-color-progress-dark: var(--color-primary-ui);
+    --toastify-color-progress-info: var(--color-primary-ui);
+    --toastify-toast-min-height: 44px;
+    --toastify-toast-padding: 10px 32px 10px 12px;
+    --toastify-toast-bd-radius: 10px;
+    --toastify-toast-shadow: 0 0 0 1px var(--color-ui-line), 0 8px 24px rgb(0 0 0 / 14%);
+    --toastify-font-family: inherit;
+  }
+
   .Toastify__toast-container.toast-container--absolute {
     position: absolute;
+  }
+
+  .Toastify__toast {
+    margin-bottom: 8px;
+    line-height: 1.45;
+    font-size: 13px;
+  }
+
+  .Toastify__toast .Toastify__toast-icon {
+    width: 16px;
+    margin-inline-end: 8px;
+  }
+
+  // Two pixels that say how long it stays, never a band across it.
+  .Toastify__toast .Toastify__progress-bar--wrp {
+    height: 2px;
+  }
+
+  .Toastify__toast .Toastify__close-button {
+    color: var(--color-ui-fg-subtle);
+    opacity: 1;
+
+    &:hover {
+      color: var(--color-ui-fg);
+    }
   }
 }
