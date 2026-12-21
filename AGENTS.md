@@ -71,6 +71,9 @@ src/
   `--font-mono`, Plitzi's is Geist). Import it only into stylesheets of Plitzi's own UI — never into one that loads on
   a customer's page.
 - `grayviolet-*` has no dark variant: pair `border-gray-200 dark:border-zinc-700`, `text-gray-500 dark:text-zinc-400`.
+- **One scale of sizes:** controls side by side (Button, Badge, Input, Select, Select2, MetricInput, ColorPicker,
+  TextArea) are 26 / 32 / 38px at xs / sm / md with the button's words; a list's rows, tabs and accordion headers
+  24 / 28 / 32px, as a Tree's. `components/sizeScale.test.ts` holds it — a new control joins it there.
 - `Alert` is soft by default (`solid: false`); consumers use `size="xs"`.
 - **Overlays share one Escape stack** (`hooks/useOverlayEscape`): Esc closes only the top layer (`Modal`,
   `ContainerFloating`), in capture, and never reaches the builder's canvas. A new overlay joins that stack.
