@@ -46,7 +46,7 @@ export default {
         },
         size: {
           md: 'py-2 px-4 gap-2 text-sm rounded-lg',
-          sm: 'py-1.5 px-3 gap-1.5 text-sm rounded-md',
+          sm: 'py-1.25 px-3 gap-1.5 text-sm rounded-md',
           xs: 'py-1 px-2 gap-1 text-xs rounded-sm min-w-6',
           custom: ''
         },

@@ -22,7 +22,7 @@ export default {
       size: {
         // As tall as a Button of the same size beside it: its padding, its line, and a border on every badge.
         xs: 'py-1 px-2 text-xs gap-1 rounded-sm',
-        sm: 'py-1.5 px-3 text-sm gap-1.5 rounded-md',
+        sm: 'py-1.25 px-3 text-sm gap-1.5 rounded-md',
         md: 'py-2 px-4 text-sm gap-2 rounded-lg',
         lg: 'p-3 gap-3 rounded-lg',
         xl: 'p-4 gap-4 rounded-lg'

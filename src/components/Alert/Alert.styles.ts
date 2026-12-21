@@ -9,7 +9,7 @@ export const variantKeys = {
 export const STYLES_COMPONENT_NAME = 'Alert';
 
 export default {
-  root: cva('w-full flex relative rounded-md', {
+  root: cva('w-full flex relative', {
     variants: {
       intent: {
         default: '',
@@ -20,11 +20,12 @@ export default {
         other: ''
       },
       size: {
-        xs: 'p-1.5 text-xs gap-1.5',
-        sm: 'p-2 text-sm gap-2',
-        md: 'p-2.5 gap-2.5',
-        lg: 'p-3 gap-3',
-        xl: 'p-4 gap-4'
+        // A field's room at the sides and its corners at each size; a line more of room above and below than a field's.
+        xs: 'py-1.5 px-2 text-xs gap-1.5 rounded-sm',
+        sm: 'py-2 px-2.5 text-sm gap-2 rounded-md',
+        md: 'py-2.5 px-3 text-sm gap-2.5 rounded-lg',
+        lg: 'py-3 px-4 gap-3 rounded-lg',
+        xl: 'py-4 px-5 gap-4 rounded-lg'
       },
       solid: {
         true: '',

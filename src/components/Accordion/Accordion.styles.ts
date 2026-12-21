@@ -26,10 +26,11 @@ export default {
     {
       variants: {
         size: {
-          xs: 'px-2 py-1 text-xs h-7',
-          sm: 'px-2.5 py-1.5 text-sm h-8',
-          md: 'px-3 py-2 text-sm h-10',
-          lg: 'px-3 py-2.5 text-base h-12',
+          // A list's rows, and a step more at lg: a header is a line, not a field.
+          xs: 'px-1.5 py-1 text-xs h-6',
+          sm: 'px-2 py-1 text-sm h-7',
+          md: 'px-3 py-1.5 text-sm h-8',
+          lg: 'px-3 py-2 text-base h-10',
           custom: ''
         }
       },
