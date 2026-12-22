@@ -38,7 +38,7 @@ const PopupSidePanelItem = ({
   const classNameTheme = useTheme<typeof PopupStyles, typeof variantKeys>('Popup', {
     className,
     componentKey: ['sidePanelItem', 'sidePanelItemHeader', 'sidePanelItemBody', 'btn'],
-    variants: { size, placement, expanded: accordionManager.isOpen(id) }
+    variants: { size, expanded: accordionManager.isOpen(id) }
   });
 
   const handleClickCollapse = useCallback(

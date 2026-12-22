@@ -65,19 +65,8 @@ export default {
       expanded: false
     }
   }),
-  // The side the panel is resized from has the handle's 4px beside its content: the other is given as many, so what a
-  // panel holds is as far from one edge as from the other, and starts under its title.
-  sidePanelItemBody: cva('flex-col', {
-    variants: {
-      placement: {
-        left: 'pl-1',
-        right: 'pr-1'
-      }
-    },
-    compoundVariants: [],
-    defaultVariants: {
-      placement: 'right'
-    }
-  }),
+  // The panel's width whole: a line or a row's ground runs from edge to edge, and what a panel holds is inset by the
+  // panel, the same on both sides.
+  sidePanelItemBody: cva('flex-col'),
   sidebar: cva('')
 };
