@@ -53,13 +53,9 @@ class AccordionManager {
     let hasActive = false;
     for (let i = this.panels.length - 1; i >= 0; i--) {
       const panel = this.panels[i];
-      if (panel.hasManualSize && panel.active) {
-        this.updateDOMStyles(panel.ref.current, { flexGrow: '', flexBasis: '' });
-        panel.hasManualSize = false;
-
-        break;
-      } else if (panel.active) {
-        // at least one of them is not manual, so is auto-size
+      if (panel.active) {
+        // The last one open takes what the others leave: with a size of its own it would leave a gap under it.
+        this.clearSize(panel);
         hasActive = true;
 
         break;
@@ -68,6 +64,29 @@ class AccordionManager {
 
     if (!hasActive && this.settings.alwaysOpen && this.panels.length) {
       this.panels[0].active = true;
+    }
+  }
+
+  private clearSize(panel: Panel) {
+    if (!panel.hasManualSize) {
+      return;
+    }
+
+    this.updateDOMStyles(panel.ref.current, { flexGrow: '', flexBasis: '' });
+    panel.hasManualSize = false;
+  }
+
+  /**
+   * Sizes given by hand are kept as one more panel opens, unless what they leave is less than the panels without one
+   * need: all of them share the room again then, rather than opening one too small to read.
+   */
+  private makeRoomFor(panel: Panel) {
+    const heightOf = ({ ref }: Panel) => ref.current?.offsetHeight ?? 0;
+    const others = this.getActives().filter(p => p !== panel);
+    const left = others.filter(p => !p.hasManualSize).reduce((sum, p) => sum + heightOf(p), 0);
+    const needed = [...others, panel].filter(p => !p.hasManualSize).reduce((sum, p) => sum + p.minSize, 0);
+    if (left < needed) {
+      others.forEach(p => this.clearSize(p));
     }
   }
 
@@ -97,7 +116,12 @@ class AccordionManager {
     const hasManualSize = !!ref.current.style.flexBasis && ref.current.style.flexBasis !== 'auto';
     const { minSize = 80, maxSize = Infinity } = settings ?? {};
     this.resyncLayout();
-    this.panels.push({ id, ref, active, hasManualSize, minSize, maxSize });
+    const panel: Panel = { id, ref, active, hasManualSize, minSize, maxSize };
+    if (active) {
+      this.makeRoomFor(panel);
+    }
+
+    this.panels.push(panel);
     this.panels = this.sortPanels(this.panels);
     // Which panel can be resized against which is a question of the panels there are, not only of which are open: a
     // panel joining after another gave the one before it something to resize against, and a stale answer left it with
@@ -145,28 +169,24 @@ class AccordionManager {
       return;
     }
 
-    if (!newActive && panel.hasManualSize) {
-      this.updateDOMStyles(panel.ref.current, { flexGrow: '', flexBasis: '' });
-      panel.hasManualSize = false;
+    if (newActive) {
+      this.makeRoomFor(panel);
+    } else {
+      this.clearSize(panel);
     }
 
     panel.active = newActive;
-    let panelsActive = this.getActives();
+    const panelsActive = this.getActives();
     if (!this.settings.multi && panelsActive.length > 1) {
-      panelsActive.filter(p => p.id !== id).forEach(panel => (panel.active = false));
-      panelsActive = this.getActives();
-    }
-
-    if (panelsActive.length === 1) {
-      const panelsWithSize = this.panels.filter(p => p.hasManualSize);
-      if (panelsWithSize.length) {
-        panelsWithSize.forEach(panel => {
-          this.updateDOMStyles(panel.ref.current, { flexGrow: '', flexBasis: '' });
-          panel.hasManualSize = false;
+      panelsActive
+        .filter(p => p.id !== id)
+        .forEach(panel => {
+          this.clearSize(panel);
+          panel.active = false;
         });
-      }
     }
 
+    this.resyncLayout();
     this.touch(true);
   }
 
@@ -224,10 +244,16 @@ class AccordionManager {
       hasManualSizeB
     };
     this.updateDOMStyles(this.containerRef.current, { userSelect: 'none', cursor: 'row-resize' });
-    this.updateDOMStyles(panelA.ref.current, { flexBasis: `${startA + deltaA}px`, flexGrow: '0' });
-    if (hasManualSizeB) {
-      this.updateDOMStyles(panelB.ref.current, { flexBasis: `${startB}px`, flexGrow: '0' });
-    }
+    // Every open panel but the last is held at the height it has, not only the two the divider is between: one left to
+    // grow took a share of what the drag freed, so a third panel changed size under a divider that is not its own.
+    // Measured first, as each one held moves the rest.
+    panelsActive
+      .slice(0, -1)
+      .map(panel => ({ panel, height: panel === panelA ? startA + deltaA : (panel.ref.current?.offsetHeight ?? 0) }))
+      .forEach(({ panel, height }) => {
+        panel.hasManualSize = true;
+        this.updateDOMStyles(panel.ref.current, { flexBasis: `${height}px`, flexGrow: '0' });
+      });
 
     this.startDragging();
   };
@@ -253,10 +279,8 @@ class AccordionManager {
       return;
     }
 
-    panelA.hasManualSize = true;
     this.updateDOMStyles(panelA.ref.current, { flexBasis: `${newA}px` });
     if (hasManualSizeB) {
-      panelB.hasManualSize = true;
       this.updateDOMStyles(panelB.ref.current, { flexBasis: `${newB}px` });
     }
   };

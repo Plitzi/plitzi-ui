@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 import AccordionManager from './AccordionManager';
 
-import type { RefObject } from 'react';
+import type { MouseEvent as ReactMouseEvent, RefObject } from 'react';
 
 const createRef = (height = 100): RefObject<HTMLElement> => ({
   current: { offsetHeight: height, style: {}, compareDocumentPosition: () => 0 } as unknown as HTMLElement
@@ -201,6 +201,98 @@ describe('AccordionManager', () => {
 
       expect(manager.getActives()).toHaveLength(1);
       expect(manager.isOpen('c')).toBe(true);
+    });
+  });
+
+  describe('resizing', () => {
+    /** A panel laid out as the browser would: held at its `flex-basis`, or an even share of what the held ones leave. */
+    const laidOut = (total: number, ids: string[]) => {
+      const elements = ids.map(() => document.createElement('div'));
+      const container = document.createElement('div');
+      container.append(...elements);
+      const manager = new AccordionManager({ current: container }, { multi: true, defaultActive: ids });
+      const isHeld = (element: HTMLElement) => element.style.flexBasis !== '';
+      const heights = () => {
+        const open = elements.filter((_, i) => manager.isOpen(ids[i]));
+        const held = open.filter(isHeld).reduce((sum, element) => sum + parseFloat(element.style.flexBasis), 0);
+        const share = (total - held) / open.filter(element => !isHeld(element)).length;
+
+        return elements.map(element =>
+          !open.includes(element) ? 0 : isHeld(element) ? parseFloat(element.style.flexBasis) : share
+        );
+      };
+      elements.forEach((element, i) => {
+        Object.defineProperty(element, 'offsetHeight', { get: () => heights()[i] });
+        manager.register(ids[i], { current: element });
+      });
+      const drag = (id: string, by: number) => {
+        const start = { clientY: 0, preventDefault: vi.fn(), stopPropagation: vi.fn() };
+        // The handler reads these three of React's event.
+        manager.onResizeStart(id)(start as unknown as ReactMouseEvent);
+        window.dispatchEvent(new MouseEvent('pointermove', { clientY: by }));
+        window.dispatchEvent(new MouseEvent('pointerup'));
+      };
+
+      return { manager, heights, drag };
+    };
+
+    it('moves the two panels the divider is between, and no other', () => {
+      const { heights, drag } = laidOut(900, ['pages', 'assets', 'variables']);
+
+      drag('assets', -100);
+      expect(heights()).toEqual([300, 200, 400]);
+
+      drag('pages', 50);
+      expect(heights()).toEqual([350, 150, 400]);
+    });
+
+    it('moves only its two panels with others open above and under them', () => {
+      const { heights, drag } = laidOut(1200, ['a', 'b', 'c', 'd']);
+
+      drag('b', 60);
+
+      expect(heights()).toEqual([300, 360, 240, 300]);
+    });
+
+    it('leaves no gap when the panel that took the rest is closed', () => {
+      const { manager, heights, drag } = laidOut(900, ['a', 'b', 'c']);
+      drag('a', 100);
+
+      manager.toggle('c');
+
+      expect(heights()).toEqual([400, 500, 0]);
+    });
+
+    it('keeps the sizes given as another panel opens, while there is room for it', () => {
+      const { manager, heights, drag } = laidOut(900, ['a', 'b', 'c']);
+      manager.toggle('c');
+      drag('a', -150);
+      expect(heights()).toEqual([300, 600, 0]);
+
+      manager.toggle('c');
+
+      expect(heights()).toEqual([300, 300, 300]);
+    });
+
+    it('shares the room again when what is left would open a panel too small to read', () => {
+      const { manager, heights, drag } = laidOut(900, ['a', 'b', 'c']);
+      manager.toggle('c');
+      drag('a', 350);
+      expect(heights()).toEqual([800, 100, 0]);
+
+      manager.toggle('c');
+
+      expect(heights()).toEqual([300, 300, 300]);
+    });
+
+    it('opens no closed panel when the one beside a sized panel goes', () => {
+      const { manager, drag } = laidOut(900, ['a', 'b', 'c']);
+      manager.toggle('a');
+      drag('b', 50);
+
+      manager.unregister('c');
+
+      expect(manager.getActives().map(p => p.id)).toEqual(['b']);
     });
   });
 
