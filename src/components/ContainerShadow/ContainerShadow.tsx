@@ -9,8 +9,6 @@ import {
   useImperativeHandle
 } from 'react';
 import { createPortal } from 'react-dom';
-// import createCache from '@emotion/cache';
-// import { CacheProvider } from '@emotion/react';
 
 import ContainerShadowContent from './ContainerShadowContent';
 import ContainerShadowContext from './ContainerShadowContext';
@@ -45,7 +43,6 @@ const ContainerShadow = ({
   useImperativeHandle<HTMLDivElement | null, HTMLDivElement | null>(ref, () => containerRef.current, [containerRef]);
   const [shadowRoot, setShadowRoot] = useState<ShadowRoot | null>(null);
   const [rootInitialized, setRootInitialized] = useState(false);
-  // const [emotionCache, setEmotionCache] = useState(undefined);
 
   const linkRegister = (ref: RefObject<HTMLLinkElement | null>) => {
     setLinksLoading(state => {
@@ -167,12 +164,6 @@ const ContainerShadow = ({
         )}
     </div>
   );
-
-  // return (
-  //   <div className={className}>
-  //     {createPortal(<CacheProvider value={emotionCache}>{children}</CacheProvider>, shadowRoot)}
-  //   </div>
-  // );
 };
 
 ContainerShadow.Content = ContainerShadowContent;

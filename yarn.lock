@@ -379,13 +379,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@colordx/core@npm:^7.5.0":
-  version: 7.5.0
-  resolution: "@colordx/core@npm:7.5.0"
-  checksum: 10c0/c7aa2ce474346f3091c279b71ada501fa07f38fc8fcda6d770e515c36dc2e273c3645b05c31989dbd85cbeed863c1c072d7eec82ea4bda3a266bc4126413a4d7
-  languageName: node
-  linkType: hard
-
 "@csstools/css-calc@npm:^3.4.3, @csstools/css-calc@npm:^3.4.4":
   version: 3.4.4
   resolution: "@csstools/css-calc@npm:3.4.4"
@@ -417,7 +410,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@csstools/css-tokenizer@npm:^4.0.0, @csstools/css-tokenizer@npm:^4.0.2, @csstools/css-tokenizer@npm:^4.0.3":
+"@csstools/css-tokenizer@npm:^4.0.0, @csstools/css-tokenizer@npm:^4.0.2":
   version: 4.0.3
   resolution: "@csstools/css-tokenizer@npm:4.0.3"
   checksum: 10c0/c9c6522aac182a306caae7974c602d7158e21594adc8521f6684f688e15021ff63c586c84ca465b97584ca4c88167f13a0733305a32f6ed5399d2c2fba04e9fc
@@ -1506,8 +1499,6 @@ __metadata:
     "@codemirror/view": "npm:^6.44.3"
     "@eslint/js": "npm:^10.0.1"
     "@hookform/resolvers": "npm:^7.0.13"
-    "@storybook/addon-actions": "npm:^9.0.8"
-    "@storybook/addon-controls": "npm:^9.0.8"
     "@storybook/addon-links": "npm:^11.0.5"
     "@storybook/addon-styling-webpack": "npm:^3.0.4"
     "@storybook/react": "npm:^11.0.5"
@@ -1520,7 +1511,6 @@ __metadata:
     "@testing-library/react": "npm:^16.3.3"
     "@testing-library/user-event": "npm:^14.6.15"
     "@types/lodash": "npm:^4.17.28"
-    "@types/lodash-es": "npm:^4.17.12"
     "@types/node": "npm:^26.6.12"
     "@types/react": "npm:^19.3.3"
     "@types/react-color": "npm:^3.0.13"
@@ -1532,7 +1522,6 @@ __metadata:
     "@vitejs/plugin-react": "npm:^6.3.1"
     class-variance-authority: "npm:^0.7.1"
     clsx: "npm:^2.1.1"
-    cssnano: "npm:^10.1.1"
     date-fns: "npm:^4.4.0"
     eslint: "npm:^10.16.0"
     eslint-plugin-import: "npm:^2.32.0"
@@ -1541,12 +1530,10 @@ __metadata:
     eslint-plugin-react-hooks: "npm:^7.1.1"
     eslint-plugin-react-refresh: "npm:^0.5.8"
     eslint-plugin-storybook: "npm:^11.0.5"
-    flow-bin: "npm:^0.346.0"
     globals: "npm:^17.15.0"
     immer: "npm:^11.2.14"
     jsdom: "npm:^31.2.0"
     lodash: "npm:^4.18.1"
-    lodash-es: "npm:^4.18.1"
     postcss: "npm:^8.5.35"
     postcss-scss: "npm:^4.0.9"
     prettier: "npm:^3.10.2"
@@ -1730,20 +1717,6 @@ __metadata:
   version: 0.3.0
   resolution: "@standard-schema/utils@npm:0.3.0"
   checksum: 10c0/6eb74cd13e52d5fc74054df51e37d947ef53f3ab9e02c085665dcca3c38c60ece8d735cebbdf18fbb13c775fbcb9becb3f53109b0e092a63f0f7389ce0993fd0
-  languageName: node
-  linkType: hard
-
-"@storybook/addon-actions@npm:^9.0.8":
-  version: 9.0.8
-  resolution: "@storybook/addon-actions@npm:9.0.8"
-  checksum: 10c0/40ab6bf018cb423bf156e6b1317d199f3730690750b88b4c4eed7af636fdbc9392ddc95b1383927ec85f462515ae35bc9f517c934bf05e1edb645f6b9b94264a
-  languageName: node
-  linkType: hard
-
-"@storybook/addon-controls@npm:^9.0.8":
-  version: 9.0.8
-  resolution: "@storybook/addon-controls@npm:9.0.8"
-  checksum: 10c0/cfde9dcafeeec4da8095406ce03e0f301c0731a1b965769f981acfedae4d61487c18e15583142ed2755a5a75ddec4dc11759b066ec20d0e5855603b8d54a9b85
   languageName: node
   linkType: hard
 
@@ -2184,16 +2157,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/lodash-es@npm:^4.17.12":
-  version: 4.17.12
-  resolution: "@types/lodash-es@npm:4.17.12"
-  dependencies:
-    "@types/lodash": "npm:*"
-  checksum: 10c0/5d12d2cede07f07ab067541371ed1b838a33edb3c35cb81b73284e93c6fd0c4bbeaefee984e69294bffb53f62d7272c5d679fdba8e595ff71e11d00f2601dde0
-  languageName: node
-  linkType: hard
-
-"@types/lodash@npm:*, @types/lodash@npm:^4.17.28":
+"@types/lodash@npm:^4.17.28":
   version: 4.17.28
   resolution: "@types/lodash@npm:4.17.28"
   checksum: 10c0/f1f4277e33628bb1cadb88dfff8086ce2ef89d4b8755a3f63319ccc34b8fed006c9b4aa0b9d5ebcde1eb687cc041f502dd62313512b8c5a5518a1a07a71c3d46
@@ -2967,7 +2931,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"browserslist@npm:^4.24.0, browserslist@npm:^4.29.6":
+"browserslist@npm:^4.24.0":
   version: 4.29.6
   resolution: "browserslist@npm:4.29.6"
   dependencies:
@@ -3027,7 +2991,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"caniuse-lite@npm:^1.0.30001826, caniuse-lite@npm:^1.0.30001832":
+"caniuse-lite@npm:^1.0.30001826":
   version: 1.0.30001832
   resolution: "caniuse-lite@npm:1.0.30001832"
   checksum: 10c0/089f61c4378c44f1bd9d699e3a9c4527e405473645f64fc830c3ffeaf783beb8c86e384b9d261d42d4b0739a4d99bd486527c70e257a536601e6aa013127bf28
@@ -3211,21 +3175,6 @@ __metadata:
   version: 1.5.1
   resolution: "css.escape@npm:1.5.1"
   checksum: 10c0/5e09035e5bf6c2c422b40c6df2eb1529657a17df37fda5d0433d722609527ab98090baf25b13970ca754079a0f3161dd3dfc0e743563ded8cfa0749d861c1525
-  languageName: node
-  linkType: hard
-
-"cssnano@npm:^10.1.1":
-  version: 10.1.1
-  resolution: "cssnano@npm:10.1.1"
-  dependencies:
-    "@colordx/core": "npm:^7.5.0"
-    "@csstools/css-tokenizer": "npm:^4.0.3"
-    browserslist: "npm:^4.29.6"
-    caniuse-lite: "npm:^1.0.30001832"
-    postcss-calc: "npm:^11.3.0"
-  peerDependencies:
-    postcss: ^8.5.34
-  checksum: 10c0/bd1dbdcbec588f1a43b59d86d2d318252a8e0688bc568c73aba9b244393f8d587d3f3c8e41e400f9fd12c2645484f89c80ea6f65d97125325e330793e73b3a2a
   languageName: node
   linkType: hard
 
@@ -4095,15 +4044,6 @@ __metadata:
   version: 3.6.1
   resolution: "flatted@npm:3.6.1"
   checksum: 10c0/435744e659eea2003a0b932ea6f31af2819d205acc5479ec4225413b877b3fcd959bd89af36f588a62fe0707209bb1bcbdb9f934b81d44a5754f328ede47af06
-  languageName: node
-  linkType: hard
-
-"flow-bin@npm:^0.346.0":
-  version: 0.346.0
-  resolution: "flow-bin@npm:0.346.0"
-  bin:
-    flow: cli.js
-  checksum: 10c0/b525285a4ba3e51bcbb44f567e5fb9ee652db90e3e5c9e4c2dbeb84d1d5ecb2ae5475a59080868e99e8b726db350ab51d5c3642265d7d2df7d78a0f6a78be754
   languageName: node
   linkType: hard
 
@@ -5146,13 +5086,6 @@ __metadata:
   dependencies:
     p-locate: "npm:^5.0.0"
   checksum: 10c0/d3972ab70dfe58ce620e64265f90162d247e87159b6126b01314dd67be43d50e96a50b517bce2d9452a79409c7614054c277b5232377de50416564a77ac7aad3
-  languageName: node
-  linkType: hard
-
-"lodash-es@npm:^4.18.1":
-  version: 4.18.1
-  resolution: "lodash-es@npm:4.18.1"
-  checksum: 10c0/35d4dcf87ef07f8d090f409447575800108057e360b445f590d0d25d09e3d1e33a163d2fc100d4d072b0f901d5e2fc533cd7c4bfd8eeb38a06abec693823c8b8
   languageName: node
   linkType: hard
 
@@ -6347,17 +6280,6 @@ __metadata:
   version: 1.1.0
   resolution: "possible-typed-array-names@npm:1.1.0"
   checksum: 10c0/c810983414142071da1d644662ce4caebce890203eb2bc7bf119f37f3fe5796226e117e6cca146b521921fa6531072674174a3325066ac66fce089a53e1e5196
-  languageName: node
-  linkType: hard
-
-"postcss-calc@npm:^11.3.0":
-  version: 11.3.0
-  resolution: "postcss-calc@npm:11.3.0"
-  dependencies:
-    "@csstools/css-tokenizer": "npm:^4.0.2"
-  peerDependencies:
-    postcss: ^8.5.30
-  checksum: 10c0/9f7cae0ff4311134277101514f2b5c828130f058b48b77fe07cf81abcf4eb0ae01fa657c7c232bedba44062efd0f8b8ff29a0f7aa3556c402ab1945c82d3a132
   languageName: node
   linkType: hard
 

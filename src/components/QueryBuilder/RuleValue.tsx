@@ -4,7 +4,6 @@ import { get } from '@/helpers/lodash';
 import Checkbox from '@components/Checkbox';
 import Input from '@components/Input';
 import Select from '@components/Select';
-// import useTheme from '@hooks/useTheme';
 
 import type { Field, RuleValue } from './QueryBuilder';
 import type QueryBuilderStyles from './QueryBuilder.styles';
@@ -39,11 +38,6 @@ const RuleValue = ({
   validator,
   onChange
 }: RuleValueProps) => {
-  // const classNameTheme = useTheme<typeof QueryBuilderStyles, typeof variantKeys, false>('QueryBuilder', {
-  //   className,
-  //   componentKey: ['button', 'ruleGroup'],
-  //   variants: { size, showBranches, mainGroup }
-  // });
   const [errorInternal, setErrorInternal] = useState<string | boolean | undefined>(error);
 
   const handleChangeCheckbox = useCallback(

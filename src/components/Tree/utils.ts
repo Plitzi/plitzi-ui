@@ -40,14 +40,6 @@ export const defaultDragMetadata = {
   dropPosition: undefined
 };
 
-export const DropDirectionConstants = {
-  top: 'top',
-  bottom: 'bottom',
-  // left: 'left',
-  // right: 'right',
-  inside: 'inside'
-};
-
 export const getFlatItems = (items: TreeItem[], level: number = 0, parentId: string = '', path: string = '') => {
   let flatItems: TreeFlatItems = {};
   items.forEach((item: TreeItem, i) => {

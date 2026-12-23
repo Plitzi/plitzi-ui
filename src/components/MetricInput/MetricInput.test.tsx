@@ -117,27 +117,6 @@ describe('MetricInput', () => {
   });
 
   /* ---------------------------------------------------
-   * UNITS
-   * --------------------------------------------------- */
-
-  // it('changes unit correctly', () => {
-  //   const { onChange } = setup({ value: '10px' });
-
-  //   fireEvent.click(screen.getByText('px'));
-  //   fireEvent.click(screen.getByText('rem'));
-
-  //   expect(onChange).toHaveBeenLastCalledWith('10rem');
-  // });
-
-  // it('does not append unit when value is empty', () => {
-  //   const { onChange } = setup({ value: '' });
-
-  //   fireEvent.click(screen.getByText('px'));
-
-  //   expect(onChange).toHaveBeenLastCalledWith('0px');
-  // });
-
-  /* ---------------------------------------------------
    * KEYBOARD INTERACTION
    * --------------------------------------------------- */
 
@@ -231,26 +210,6 @@ describe('MetricInput', () => {
 
     expect(onChange).toHaveBeenLastCalledWith('');
   });
-
-  /* ---------------------------------------------------
-   * INVALID CSS VARIABLES
-   * --------------------------------------------------- */
-
-  // it('rejects invalid css variable syntax', async () => {
-  //   const { input, onChange } = setup({ allowVariables: true });
-
-  //   await user.type(input, 'var(x)');
-
-  //   expect(onChange).not.toHaveBeenCalled();
-  // });
-
-  // it('rejects malformed css variable', async () => {
-  //   const { input, onChange } = setup({ allowVariables: true });
-
-  //   await user.type(input, 'var(--');
-
-  //   expect(onChange).toHaveBeenLastCalledWith('var(--');
-  // });
 
   /* ---------------------------------------------------
    * MIXED EDGE CASES

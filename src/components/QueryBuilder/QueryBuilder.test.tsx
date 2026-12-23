@@ -42,18 +42,6 @@ describe('QueryBuilder', () => {
     expect(container.querySelectorAll('input[value="es"]').length).toBe(1);
   });
 
-  it('should render custom props successfully', () => {
-    // let component = render(
-    //   <Heading type="h1" className="customClass">
-    //     Hello World
-    //   </Heading>
-    // );
-    // expect(component.container.firstChild).toBeTruthy();
-    // expect(component.container.getElementsByClassName('customClass').length).toBe(1);
-    // expect(component.getByText(/Hello World/i)).toBeTruthy();
-    // expect(component.container.getElementsByTagName('h1').length).toBe(1);
-  });
-
   it('should transform', () => {
     const queryRaw: RuleGroup = {
       id: '6533cb2b-f78c-4558-b9ae-ca4a16946680',

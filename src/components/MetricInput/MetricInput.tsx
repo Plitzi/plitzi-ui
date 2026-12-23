@@ -134,29 +134,7 @@ const MetricInput = ({
 
     if (value === '-') {
       onChange?.('');
-
-      return;
     }
-
-    // if (!value) {
-    //   onChange?.('');
-    //   return;
-    // }
-
-    // let newValue = Number(value);
-    // if (Number.isNaN(newValue)) {
-    //   newValue = min;
-    // } else {
-    //   if (newValue < min) {
-    //     newValue = min;
-    //   } else if (newValue > max) {
-    //     newValue = max;
-    //   }
-    // }
-
-    // if (value !== `${newValue}`) {
-    //   onChange?.(unit ? `${newValue}${unit}` : `${newValue}${units[0].value}`);
-    // }
   }, [allowVariables, allowedWords, value, onChange]);
 
   const handleChangeUnit = useCallback(
