@@ -23,6 +23,9 @@ export type PopupProps = {
   width?: number;
   height?: number;
   icon?: ReactNode;
+  /** Where a floating one opens, from the window's left and top: its middle when not said. */
+  x?: number;
+  y?: number;
   title?: ReactNode;
   allowResize?: boolean;
   allowLeftSide?: boolean;
@@ -54,6 +57,8 @@ const Popup = ({
   resizeHandles = resizeHandlesDefault, // ['s', 'e', 'w', 'se', 'sw', 'nw', 'ne'],
   limitMode = 'window',
   parentRef,
+  x: startX,
+  y: startY,
   // methods
   placementPopup,
   onFocus,
@@ -65,8 +70,8 @@ const Popup = ({
   });
   const iconParsed = useMemo(() => (typeof icon === 'string' ? <Icon className={icon} /> : icon), [icon]);
   const { x, y } = useMemo(
-    () => ({ x: (window.innerWidth - width) / 2, y: (window.innerHeight - height) / 2 }),
-    [width, height]
+    () => ({ x: startX ?? (window.innerWidth - width) / 2, y: startY ?? (window.innerHeight - height) / 2 }),
+    [width, height, startX, startY]
   );
 
   const handleClickEmbedLeft = useCallback(

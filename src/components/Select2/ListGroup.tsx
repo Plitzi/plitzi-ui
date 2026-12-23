@@ -16,6 +16,8 @@ export type ListGroupProps = {
   icon?: ReactNode;
   label?: string;
   value?: string;
+  active?: Exclude<Option, OptionGroup>;
+  activeId?: string;
   disabled?: boolean;
   allowRemoveOptions?: boolean;
   onChange?: (newValue?: Exclude<Option, OptionGroup>) => void;
@@ -28,6 +30,8 @@ const ListGroup = ({
   icon,
   label = '',
   value = '',
+  active,
+  activeId,
   disabled = false,
   allowRemoveOptions = false,
   size,
@@ -41,7 +45,12 @@ const ListGroup = ({
   });
 
   return (
-    <Flex direction="column" className={clsx('select2__list-group', classNameTheme.listGroup)}>
+    <Flex
+      role="group"
+      aria-label={label}
+      direction="column"
+      className={clsx('select2__list-group', classNameTheme.listGroup)}
+    >
       <div className={classNameTheme.listGroupLabel}>
         {icon}
         {label}
@@ -53,6 +62,7 @@ const ListGroup = ({
             label={option.label}
             value={option.value}
             isSelected={value === option.value}
+            activeId={option === active ? activeId : undefined}
             option={option}
             disabled={disabled || option.disabled === true}
             size={size}

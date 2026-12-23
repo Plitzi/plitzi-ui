@@ -16,6 +16,11 @@ export type SelectListProps = {
   className?: string;
   options?: Option[];
   value?: string;
+  /** Named for the field that lists it, for the readers that announce it. */
+  id?: string;
+  /** The option the keyboard is on, and the id it is pointed at by. */
+  active?: Exclude<Option, OptionGroup>;
+  activeId?: string;
   allowRemoveOptions?: boolean;
   onChange?: (newValue?: Exclude<Option, OptionGroup>) => void;
   onRemove?: (option: Exclude<Option, OptionGroup>) => void;
@@ -25,6 +30,9 @@ const SelectList = ({
   className = '',
   options,
   value = '',
+  id,
+  active,
+  activeId,
   size,
   allowRemoveOptions = false,
   onChange,
@@ -37,7 +45,7 @@ const SelectList = ({
   });
 
   return (
-    <Flex direction="column" className={clsx('select2__list', className)}>
+    <Flex id={id} role="listbox" direction="column" className={clsx('select2__list', className)}>
       {options?.map((option, index) => {
         const { label, icon } = option;
         if (isOptionGroup(option)) {
@@ -48,6 +56,8 @@ const SelectList = ({
               icon={icon}
               options={option.options}
               value={value}
+              active={active}
+              activeId={activeId}
               disabled={option.disabled === true}
               size={size}
               allowRemoveOptions={allowRemoveOptions}
@@ -61,6 +71,7 @@ const SelectList = ({
           <ListItem
             key={index}
             isSelected={value === option.value}
+            activeId={option === active ? activeId : undefined}
             label={label}
             icon={icon}
             value={option.value}

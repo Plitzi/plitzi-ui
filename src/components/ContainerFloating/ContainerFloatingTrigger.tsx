@@ -3,14 +3,15 @@ import useTheme from '@hooks/useTheme';
 import type ContainerFloatingStyles from './ContainerFloating.styles';
 import type { variantKeys } from './ContainerFloating.styles';
 import type { useThemeSharedProps } from '@hooks/useTheme';
-import type { MouseEvent, ReactNode, RefObject } from 'react';
+import type { HTMLAttributes, MouseEvent, ReactNode, RefObject } from 'react';
 
 export type ContainerFloatingTriggerProps = {
   children?: ReactNode;
   ref?: RefObject<HTMLDivElement | null>;
   testId?: string;
   onClick?: (e: MouseEvent<HTMLDivElement>) => void;
-} & useThemeSharedProps<typeof ContainerFloatingStyles, typeof variantKeys>;
+} & Omit<HTMLAttributes<HTMLDivElement>, 'className' | 'onClick'> &
+  useThemeSharedProps<typeof ContainerFloatingStyles, typeof variantKeys>;
 
 const ContainerFloatingTrigger = ({
   children,
@@ -19,7 +20,8 @@ const ContainerFloatingTrigger = ({
   ref,
   placement,
   disabled,
-  onClick
+  onClick,
+  ...otherProps
 }: ContainerFloatingTriggerProps) => {
   className = useTheme<typeof ContainerFloatingStyles, typeof variantKeys>('ContainerFloating', {
     className,
@@ -28,7 +30,7 @@ const ContainerFloatingTrigger = ({
   });
 
   return (
-    <div ref={ref} className={className} onClick={onClick} data-testid={testId}>
+    <div {...otherProps} ref={ref} className={className} onClick={onClick} data-testid={testId}>
       {children}
     </div>
   );

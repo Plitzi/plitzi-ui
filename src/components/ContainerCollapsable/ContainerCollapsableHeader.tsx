@@ -1,9 +1,11 @@
+import { useCallback } from 'react';
+
 import useTheme from '@hooks/useTheme';
 
 import type ContainerCollapsableStyles from './ContainerCollapsable.styles';
 import type { variantKeys } from './ContainerCollapsable.styles';
 import type { useThemeSharedProps } from '@hooks/useTheme';
-import type { HTMLAttributes, MouseEventHandler, ReactNode } from 'react';
+import type { HTMLAttributes, KeyboardEvent, MouseEventHandler, ReactNode } from 'react';
 
 export type ContainerCollapsableHeaderProps = {
   children?: ReactNode;
@@ -42,9 +44,26 @@ const ContainerCollapsableHeader = ({
     ]
   });
 
+  const handleKeyDown = useCallback((e: KeyboardEvent<HTMLDivElement>) => {
+    // A control of the title keeps its own keys.
+    if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) {
+      return;
+    }
+
+    e.preventDefault();
+    e.currentTarget.click();
+  }, []);
+
   return (
     <div className={classNameTheme.header} onClick={onClick} {...otherProps}>
-      <div className={classNameTheme.headerContainer}>
+      {/* Its title is what opens it by keyboard; the whole header by mouse, less the controls of its slot. */}
+      <div
+        className={classNameTheme.headerContainer}
+        role="button"
+        tabIndex={0}
+        aria-expanded={!collapsed}
+        onKeyDown={handleKeyDown}
+      >
         {placement === 'left' && (
           <div className={classNameTheme.headerIconContainer}>
             {collapsed && iconCollapsed}

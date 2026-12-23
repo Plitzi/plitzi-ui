@@ -45,6 +45,23 @@ describe('ColorPicker Tests', () => {
     expect(alpha).toBeDefined();
   });
 
+  it('offers the site’s own colours, and writes the one chosen as it is named', () => {
+    const onChange = vi.fn();
+    render(
+      <ColorPicker
+        label="Text"
+        value="#ff0000"
+        swatches={[{ label: 'accent', value: 'var(--accent)', color: '#6d28d9' }]}
+        onChange={onChange}
+      />
+    );
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Open the colour picker' }), { key: 'Enter' });
+    fireEvent.click(screen.getByRole('button', { name: 'accent' }));
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith('var(--accent)');
+    expect(screen.getByLabelText('Text')).toHaveValue('var(--accent)');
+  });
+
   it('labels its input', () => {
     render(<ColorPicker label="Background" />);
 

@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import Icon from '@components/Icon';
 import useTheme from '@hooks/useTheme';
@@ -19,6 +19,8 @@ export type ListItemProps = {
   suffix?: string;
   option?: Exclude<Option, OptionGroup>;
   isSelected?: boolean;
+  /** The one the keyboard is on, and the id the field points at it by. */
+  activeId?: string;
   disabled?: boolean;
   allowRemoveOptions?: boolean;
   onChange?: (newValue?: Exclude<Option, OptionGroup>) => void;
@@ -34,6 +36,7 @@ const ListItem = ({
   suffix = '',
   option,
   isSelected = false,
+  activeId,
   disabled = false,
   allowRemoveOptions = false,
   size,
@@ -43,8 +46,15 @@ const ListItem = ({
   const classNameTheme = useTheme<typeof Select2Styles, typeof variantKeys>('Select2', {
     className,
     componentKey: ['listItem', 'listItemLabelContainer', 'listItemIcon'],
-    variants: { size, selected: isSelected, disabled }
+    variants: { size, selected: isSelected, highlighted: activeId !== undefined, disabled }
   });
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (activeId !== undefined) {
+      ref.current?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [activeId]);
 
   const handleMouseDown = useCallback(
     (e: MouseEvent) => {
@@ -105,6 +115,11 @@ const ListItem = ({
 
   return (
     <div
+      ref={ref}
+      id={activeId}
+      role="option"
+      aria-selected={isSelected}
+      aria-disabled={disabled || undefined}
       data-value={value}
       className={clsx('select2__list-item', classNameTheme.listItem)}
       onMouseDown={handleMouseDown}

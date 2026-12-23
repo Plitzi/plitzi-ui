@@ -101,11 +101,11 @@ const ModalProvider = ({ children }: ModalProviderProps) => {
       if (!footer) {
         footer = ({ onSubmit, onClose }) => (
           <Modal.Footer gap={3} justify="end">
+            <Button onClick={onClose} size={settings?.size} intent="secondary">
+              Cancel
+            </Button>
             <Button onClick={(e: React.MouseEvent) => onSubmit(e, successValue)} size={settings?.size}>
               Accept
-            </Button>
-            <Button onClick={onClose} size={settings?.size}>
-              Cancel
             </Button>
           </Modal.Footer>
         );

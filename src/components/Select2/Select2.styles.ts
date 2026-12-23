@@ -4,6 +4,7 @@ export const variantKeys = {
   intent: ['primary', 'error', 'disabled'],
   size: ['md', 'sm', 'xs', 'custom'],
   selected: [true, false],
+  highlighted: [true, false],
   disabled: [true, false]
 } as const;
 
@@ -38,7 +39,7 @@ export default {
       size: 'md'
     }
   }),
-  trigger: cva('w-full'),
+  trigger: cva('w-full rounded-md outline-hidden focus-visible:ring-2 focus-visible:ring-primary-500/40'),
   placeholder: cva('text-ui-fg-subtle select-none'),
   value: cva('text-ui-fg'),
   searchInput: cva(''),
@@ -132,6 +133,10 @@ export default {
           true: 'bg-primary-50 text-primary-600 dark:bg-primary-900/30 dark:text-primary-400',
           false: 'text-ui-fg hover:bg-ui-hover'
         },
+        highlighted: {
+          true: 'bg-ui-hover ring-1 ring-inset ring-primary-500/50',
+          false: ''
+        },
         disabled: {
           true: 'text-ui-fg-subtle cursor-not-allowed hover:bg-transparent dark:hover:bg-transparent',
           false: ''
@@ -153,6 +158,7 @@ export default {
       defaultVariants: {
         size: 'md',
         selected: false,
+        highlighted: false,
         disabled: false
       }
     }

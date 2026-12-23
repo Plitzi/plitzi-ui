@@ -16,9 +16,10 @@ type SelectInputProps = {
   value?: string;
   disabled?: boolean;
   autoFocus?: boolean;
-  allowCreateOptions?: boolean;
+  listId?: string;
+  activeId?: string;
   onChange?: (value: string) => void;
-  onSelect?: (value: { value: string; label: string }) => void;
+  onKeyDown?: (e: KeyboardEvent<HTMLInputElement>) => void;
 } & useThemeSharedProps<typeof Select2Styles & typeof InputStyles, typeof variantKeys>;
 
 const SelectInput = ({
@@ -28,9 +29,10 @@ const SelectInput = ({
   value = '',
   disabled = false,
   autoFocus = true,
-  allowCreateOptions = false,
+  listId,
+  activeId,
   onChange,
-  onSelect
+  onKeyDown
 }: SelectInputProps) => {
   className = useTheme<typeof Select2Styles, typeof variantKeys>('Select2', {
     className,
@@ -54,20 +56,6 @@ const SelectInput = ({
 
   const handleChange = useCallback((value: string) => onChange?.(value), [onChange]);
 
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent<HTMLInputElement>) => {
-      if (e.key === 'Enter' && allowCreateOptions) {
-        onSelect?.({ value: (e.target as HTMLInputElement).value, label: (e.target as HTMLInputElement).value });
-      } else if (e.key === 'Enter' && !allowCreateOptions) {
-        e.stopPropagation();
-        e.preventDefault();
-      } else if (e.key === 'Escape') {
-        onChange?.('');
-      }
-    },
-    [onChange, onSelect, allowCreateOptions]
-  );
-
   return (
     <Input
       ref={ref}
@@ -81,7 +69,13 @@ const SelectInput = ({
       containerProps={containerProps}
       onClick={handleClick}
       onChange={handleChange}
-      onKeyDown={handleKeyDown}
+      role="combobox"
+      aria-expanded
+      aria-autocomplete="list"
+      aria-controls={listId}
+      aria-activedescendant={activeId}
+      aria-label={placeholder}
+      onKeyDown={onKeyDown}
     />
   );
 };

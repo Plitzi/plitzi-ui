@@ -1,4 +1,4 @@
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import Modal from './Modal';
@@ -58,6 +58,39 @@ describe('Modal Tests', () => {
     const { getByRole } = render(<Modal open onClose={vi.fn()} />);
 
     expect(document.activeElement).toBe(getByRole('dialog'));
+  });
+
+  it('is called by its title, starts on its first field, keeps Tab inside and gives the focus back', () => {
+    const dialog = (open: boolean) => (
+      <>
+        <button type="button">New page</button>
+        <Modal open={open} onClose={vi.fn()}>
+          <Modal.Header>
+            <h4>Add a page</h4>
+          </Modal.Header>
+          <Modal.Body>
+            <input aria-label="Name" />
+            <button type="button">Create</button>
+          </Modal.Body>
+        </Modal>
+      </>
+    );
+    const { rerender } = render(dialog(false));
+    const opener = screen.getByRole('button', { name: 'New page' });
+    opener.focus();
+    rerender(dialog(true));
+
+    expect(screen.getByRole('dialog', { name: 'Add a page' })).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Name' }));
+
+    const last = screen.getByRole('button', { name: 'Create' });
+    last.focus();
+    fireEvent.keyDown(last, { key: 'Tab' });
+    expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).not.toBe(last);
+
+    rerender(dialog(false));
+    expect(document.activeElement).toBe(opener);
   });
 
   it('leaves other keys alone', () => {
