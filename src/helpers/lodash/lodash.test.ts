@@ -22,6 +22,18 @@ import type { Path } from './shared';
 
 describe('shared', () => {
   describe('toPath', () => {
+    test('takes no path through what every object inherits', () => {
+      const target: Record<string, unknown> = { a: {} };
+
+      set(target, '__proto__.polluted', true);
+      set(target, ['a', '__proto__', 'polluted'], true);
+      set(target, 'constructor.prototype.polluted', true);
+
+      expect(toPath('a.__proto__.b')).toEqual([]);
+      expect(get(target, '__proto__.toString', 'none')).toBe('none');
+      expect('polluted' in {}).toBe(false);
+    });
+
     test('returns empty array for empty string', () => {
       const result = toPath('');
       expect(result).toEqual([]);
