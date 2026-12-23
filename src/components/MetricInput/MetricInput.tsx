@@ -7,10 +7,10 @@ import useTheme from '@hooks/useTheme';
 
 import {
   countDecimals,
-  cssVarFullRegex,
-  cssVarPartialRegex,
   generateMetricRegex,
-  generateRegexFromWord
+  generateRegexFromWord,
+  isCssExpression,
+  isPartialCssExpression
 } from './utils';
 
 import type MetricInputStyles from './MetricInput.styles';
@@ -77,7 +77,7 @@ const MetricInput = ({
 
   const getValueParts = useCallback(
     (value: string): [string, string, boolean] => {
-      if (allowVariables && (cssVarFullRegex.test(value) || cssVarPartialRegex.test(value))) {
+      if (allowVariables && (isCssExpression(value) || isPartialCssExpression(value))) {
         return [value, '', true];
       }
 
@@ -97,7 +97,7 @@ const MetricInput = ({
     (e: ChangeEvent<HTMLInputElement>) => {
       const rawValue = e.target.value;
       const [newValue, , newHasAllowedWord] = getValueParts(rawValue);
-      if (allowVariables && (cssVarFullRegex.test(rawValue) || cssVarPartialRegex.test(rawValue))) {
+      if (allowVariables && (isCssExpression(rawValue) || isPartialCssExpression(rawValue))) {
         onChange?.(rawValue);
 
         return;
@@ -126,7 +126,7 @@ const MetricInput = ({
   );
 
   const handleBlur = useCallback(() => {
-    if (allowVariables && value && cssVarPartialRegex.test(value) && !cssVarFullRegex.test(value)) {
+    if (allowVariables && value && !allowedWords?.includes(value) && isPartialCssExpression(value)) {
       onChange?.('');
 
       return;
@@ -157,7 +157,7 @@ const MetricInput = ({
     // if (value !== `${newValue}`) {
     //   onChange?.(unit ? `${newValue}${unit}` : `${newValue}${units[0].value}`);
     // }
-  }, [allowVariables, value, onChange]);
+  }, [allowVariables, allowedWords, value, onChange]);
 
   const handleChangeUnit = useCallback(
     (unit?: string) => {
@@ -180,7 +180,7 @@ const MetricInput = ({
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent) => {
-      if (allowVariables && (cssVarFullRegex.test(value) || cssVarPartialRegex.test(value))) {
+      if (allowVariables && (isCssExpression(value) || isPartialCssExpression(value))) {
         return;
       }
 

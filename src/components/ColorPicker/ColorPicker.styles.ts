@@ -9,7 +9,7 @@ export const variantKeys = {
 export const STYLES_COMPONENT_NAME = 'ColorPicker';
 
 export default {
-  inputColorContainer: cva('flex w-full items-center dark:text-ui-fg-muted', {
+  inputColorContainer: cva('@container flex w-full items-center dark:text-ui-fg-muted', {
     variants: {
       intent: {
         primary: '',
@@ -71,7 +71,9 @@ export default {
       size: 'md'
     }
   }),
-  alphaContainer: cva('flex items-center overflow-hidden', {
+  // Where both do not fit, the colour is what is read: the picker still sets the alpha.
+  // Said by the two queries alone: an app's own `.flex` or `.hidden`, loaded after, would win over a query.
+  alphaContainer: cva('items-center overflow-hidden @min-[9rem]:flex @max-[9rem]:hidden', {
     variants: {
       size: {
         md: 'gap-2',

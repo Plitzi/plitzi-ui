@@ -1,6 +1,23 @@
 export const cssVarFullRegex = /^var\(--[a-zA-Z0-9-_]+\)$/;
 export const cssVarPartialRegex = /^v$|^va$|^var$|^var\($|^var\(--?[a-zA-Z0-9-_]*$/i;
 
+const CSS_FUNCTIONS = ['var', 'calc', 'clamp', 'min', 'max', 'minmax', 'fit-content', 'env'];
+
+const cssFunctionStartRegex = new RegExp(`^(?:${CSS_FUNCTIONS.join('|')})\\(`, 'i');
+
+const parenthesesLeftOpen = (value: string) => (value.match(/\(/g)?.length ?? 0) - (value.match(/\)/g)?.length ?? 0);
+
+/** A value CSS works out — `clamp(1rem, 2vw, 3rem)`, `var(--gap)` — which no amount and unit say: it is kept as text. */
+export const isCssExpression = (value: string) =>
+  cssVarFullRegex.test(value) ||
+  (cssFunctionStartRegex.test(value) && value.trimEnd().endsWith(')') && parenthesesLeftOpen(value) === 0);
+
+/** What is typed on the way to one: `cal`, `clamp(1rem, `. */
+export const isPartialCssExpression = (value: string) =>
+  cssVarPartialRegex.test(value) ||
+  (value !== '' && CSS_FUNCTIONS.some(name => name.startsWith(value.toLowerCase()))) ||
+  (cssFunctionStartRegex.test(value) && !isCssExpression(value));
+
 export const generateRegexFromWord = (words?: string | string[], asSubRegex = false): RegExp | undefined => {
   if (!words) {
     return undefined;

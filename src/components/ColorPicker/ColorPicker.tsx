@@ -9,7 +9,7 @@ import InputContainer from '@components/Input/InputContainer';
 import useDidUpdateEffect from '@hooks/useDidUpdateEffect';
 import useTheme from '@hooks/useTheme';
 
-import { isValidVariable, objectToHex } from './ColorPickerHelper';
+import { isBrowserColor, isValidVariable, objectToHex } from './ColorPickerHelper';
 
 import type ColorPickerStyles from './ColorPicker.styles';
 import type { variantKeys } from './ColorPicker.styles';
@@ -78,6 +78,12 @@ const ColorPicker = ({
       return { pure: `#${parsedColor.toHex()}`, color };
     }
 
+    // One the browser knows and the picker does not — `oklch()`, `light-dark()` — is painted as it is written. A variable is
+    // the consumer's to read: this document does not hold it.
+    if (!displayColor && !color.includes('var(') && isBrowserColor(color)) {
+      return { pure: color, color };
+    }
+
     const read = tinycolor(displayColor ?? '');
 
     return read.isValid() ? { pure: `#${read.toHex()}`, color: displayColor ?? '' } : { pure: '', color: '' };
@@ -108,13 +114,22 @@ const ColorPicker = ({
   }, []);
 
   const handleBlur = useCallback(() => {
-    if (isValid || (allowVariables && isValidVariable(color)) || allowedWords?.includes(color)) {
+    // Passing through the field writes nothing: a colour it cannot read was replaced by white on the way out.
+    if (color === value) {
+      return;
+    }
+
+    if (
+      isValid ||
+      isBrowserColor(color) ||
+      (allowVariables && isValidVariable(color)) ||
+      allowedWords?.includes(color)
+    ) {
       onChange?.(color);
     } else {
-      onChange?.('#ffffff');
-      setColor('#ffffff');
+      setColor(value);
     }
-  }, [allowVariables, allowedWords, color, isValid, onChange]);
+  }, [allowVariables, allowedWords, color, isValid, onChange, value]);
 
   return (
     <InputContainer

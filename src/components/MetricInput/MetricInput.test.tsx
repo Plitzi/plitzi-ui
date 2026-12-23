@@ -50,6 +50,29 @@ describe('MetricInput', () => {
   });
 
   /* ---------------------------------------------------
+   * CSS EXPRESSIONS
+   * --------------------------------------------------- */
+
+  it('shows a value CSS works out as it is written', () => {
+    const { input } = setup({ value: 'clamp(1rem, 2vw, 3rem)', allowVariables: true });
+
+    expect(input).toHaveValue('clamp(1rem, 2vw, 3rem)');
+  });
+
+  it('takes one typed, and drops one left half written', async () => {
+    const { input, onChange } = setup({ allowVariables: true });
+
+    await user.type(input, 'calc(100% - 2rem)');
+    await user.tab();
+    expect(onChange).toHaveBeenLastCalledWith('calc(100% - 2rem)');
+
+    await user.clear(input);
+    await user.type(input, 'calc(100%');
+    await user.tab();
+    expect(onChange).toHaveBeenLastCalledWith('');
+  });
+
+  /* ---------------------------------------------------
    * NUMERIC INPUT
    * --------------------------------------------------- */
 

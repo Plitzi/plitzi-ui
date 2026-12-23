@@ -1,10 +1,43 @@
-import { render, screen } from '@testing-library/react';
-import { describe, it, expect } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, describe, it, expect, vi } from 'vitest';
 
 import ColorPicker from './ColorPicker';
 import { isValidVariable } from './ColorPickerHelper';
 
 describe('ColorPicker Tests', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  // Tabbing through a field holding `light-dark(…)`, `currentColor` or `auto` wrote white over it.
+  it('writes nothing when it is only passed through', () => {
+    const onChange = vi.fn();
+    render(<ColorPicker label="Text" value="light-dark(#333, #eee)" onChange={onChange} />);
+    fireEvent.focus(screen.getByLabelText('Text'));
+    fireEvent.blur(screen.getByLabelText('Text'));
+
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Text')).toHaveValue('light-dark(#333, #eee)');
+  });
+
+  it('goes back to the colour it had when what is typed is none', () => {
+    const onChange = vi.fn();
+    render(<ColorPicker label="Text" value="#ff0000" onChange={onChange} />);
+    fireEvent.change(screen.getByLabelText('Text'), { target: { value: 'nothing' } });
+    fireEvent.blur(screen.getByLabelText('Text'));
+
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Text')).toHaveValue('#ff0000');
+  });
+
+  it('takes and paints a colour the browser knows and the picker does not', () => {
+    vi.stubGlobal('CSS', { supports: (_: string, value: string) => value.startsWith('oklch(') });
+    const onChange = vi.fn();
+    render(<ColorPicker label="Text" value="#ff0000" onChange={onChange} />);
+    fireEvent.change(screen.getByLabelText('Text'), { target: { value: 'oklch(0.7 0.1 200)' } });
+    fireEvent.blur(screen.getByLabelText('Text'));
+
+    expect(onChange).toHaveBeenCalledExactlyOnceWith('oklch(0.7 0.1 200)');
+  });
+
   it('Render Component', () => {
     render(<ColorPicker />);
 

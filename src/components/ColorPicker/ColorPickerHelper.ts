@@ -12,3 +12,7 @@ export const objectToHex = (color: ColorResult) => {
 const COLOR_REGEX = /^(#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})|var\(--[a-zA-Z0-9_-]+\)|--[a-zA-Z0-9_-]+)$/;
 
 export const isValidVariable = (value: string): boolean => COLOR_REGEX.test(value.trim());
+
+/** Whether the browser reads it as a colour: more than the picker does — `oklch()`, `light-dark()`, `currentColor`. */
+export const isBrowserColor = (value: string): boolean =>
+  typeof CSS !== 'undefined' && 'supports' in CSS && value.trim() !== '' && CSS.supports('color', value.trim());
