@@ -46,13 +46,18 @@ const Button = ({
   });
 
   const { iconChildren, contentChildren } = useMemo(() => {
-    const components: { iconChildren: ReactNode; contentChildren: ReactNode } = {
-      iconChildren: undefined,
-      contentChildren: undefined
-    };
-    Children.forEach(children, child => {
-      if (typeof child === 'string') {
-        components.contentChildren = child;
+    let icon: ReactNode;
+    // Everything the button was given but its icon, in order: a label written as words and a value (`Add {name}`)
+    // arrives as several children, a number among them, and reads as one text.
+    const content: ReactNode[] = [];
+    Children.toArray(children).forEach(child => {
+      if (typeof child === 'string' || typeof child === 'number') {
+        const last = content.at(-1);
+        if (typeof last === 'string') {
+          content[content.length - 1] = `${last}${String(child)}`;
+        } else if (child !== '') {
+          content.push(String(child));
+        }
 
         return;
       }
@@ -63,7 +68,7 @@ const Button = ({
 
       if (child.type === Icon) {
         const childProps = child.props as IconProps;
-        components.iconChildren = cloneElement<IconProps>(child as ReactElement<IconProps>, {
+        icon = cloneElement<IconProps>(child as ReactElement<IconProps>, {
           className: clsx(classNameTheme.icon, childProps.className),
           size,
           testId: testId ? `${testId}-icon` : undefined,
@@ -72,7 +77,7 @@ const Button = ({
         });
       } else if (child.type === 'i') {
         const childProps = child.props as IconProps;
-        components.iconChildren = cloneElement<IconProps & { 'data-testid'?: string }>(
+        icon = cloneElement<IconProps & { 'data-testid'?: string }>(
           child as ReactElement<IconProps>,
           {
             className: clsx(classNameTheme.icon, childProps.className),
@@ -83,11 +88,11 @@ const Button = ({
           }
         );
       } else {
-        components.contentChildren = child;
+        content.push(child);
       }
     });
 
-    return components;
+    return { iconChildren: icon, contentChildren: content.length > 1 ? content : content.at(0) };
   }, [children, classNameTheme.icon, size, testId]);
 
   return (
