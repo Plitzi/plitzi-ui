@@ -54,6 +54,8 @@ const KVInputItem = ({
     componentKey: ['item', 'itemActions', 'input', 'rootInputContainer', 'rootInput'],
     variants: { size }
   });
+  // The row that adds a pair is empty until one is added: required by the browser, it stopped every form it was in from
+  // being sent. `handleClickSave` is what asks for both.
   const [tempValueKey, setTempValueKey] = useState(valueKey);
   const [tempValue, setTempValue] = useState(value);
   const [errors, setErrors] = useState<{ valueKey?: string; value?: string } | undefined>();
@@ -152,7 +154,7 @@ const KVInputItem = ({
             }}
             value={tempValueKey}
             disabled={disabled || !allowKeyEdit}
-            required
+            required={!isNewRecord}
             error={errors?.valueKey}
             placeholder="Key"
             onChange={handleChangeKey}
@@ -168,7 +170,7 @@ const KVInputItem = ({
             }}
             value={tempValueKey}
             disabled={disabled || !allowKeyEdit}
-            required={required}
+            required={required && !isNewRecord}
             placeholder="Value"
             error={errors?.valueKey}
             onChange={handleChangeKey}
@@ -189,7 +191,7 @@ const KVInputItem = ({
           }}
           value={tempValue}
           disabled={disabled}
-          required={required}
+          required={required && !isNewRecord}
           placeholder="Value"
           error={errors?.value}
           onChange={handleChangeValue}

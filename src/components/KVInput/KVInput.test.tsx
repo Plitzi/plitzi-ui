@@ -26,6 +26,17 @@ describe('KVInput Tests', () => {
     expect(screen.getByText('Headers')).toHaveAttribute('id', 'headers-label');
   });
 
+  it('lets the form it is in be sent with nothing typed in the row that adds a pair', () => {
+    const { container } = render(
+      <form>
+        <KVInput label="Headers" value={[['accept', 'json']]} />
+      </form>,
+      { wrapper }
+    );
+
+    expect(container.querySelector('form')?.checkValidity()).toBe(true);
+  });
+
   it('describes its group with the error message', () => {
     render(<KVInput label="Headers" error="Duplicated key" />, { wrapper });
 
