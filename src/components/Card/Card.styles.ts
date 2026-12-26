@@ -48,7 +48,7 @@ export default {
     variants: {
       intent: {
         white: '',
-        modal: 'border-b border-ui-line'
+        modal: 'shrink-0 border-b border-ui-line'
       },
       size: {
         md: 'px-5 py-4',
@@ -66,11 +66,12 @@ export default {
   headerCloseButton: cva(
     'cursor-pointer text-ui-fg-subtle hover:text-ui-fg transition-colors duration-100 rounded-sm p-0.5 hover:bg-ui-hover'
   ),
-  body: cva('basis-0 grow', {
+  body: cva('grow', {
     variants: {
       intent: {
-        white: '',
-        modal: ''
+        white: 'basis-0',
+        // Tall as what it holds, and scrolled past the window's height: its header and its footer stay on screen.
+        modal: 'min-h-0 overflow-y-auto'
       },
       size: {
         md: 'px-5 py-4',
@@ -89,7 +90,7 @@ export default {
     variants: {
       intent: {
         white: '',
-        modal: 'border-t border-ui-line'
+        modal: 'shrink-0 border-t border-ui-line'
       },
       size: {
         md: 'px-5 py-4',

@@ -62,6 +62,8 @@ src/
 - Folder-per-component, at most two levels of `components/`, `NameProps` exported, no inline arrow handlers in JSX
   (`useCallback`), no helpers in component files, no complex JSX ternaries, `clsx` with the object syntax, no Tailwind
   class-string constants — the full rules are in `plitzi-workspace/AGENTS.md` § Component Rules.
+- **It depends on no other Plitzi package.** What it shares with `plitzi-workspace` — the lodash-like helpers, `deepEqual`,
+  the QueryBuilder's rules and evaluator — each keeps its own, on purpose: a fix to one is made in the other too.
 - Aliases: `@components/*`, `@hooks/*`, `@uiIcons/*`, `@/*`.
 
 ## Rules that go wrong most
@@ -77,6 +79,8 @@ src/
 - `Alert` is soft by default (`solid: false`); consumers use `size="xs"`.
 - **Overlays share one Escape stack** (`hooks/useOverlayEscape`): Esc closes only the top layer (`Modal`,
   `ContainerFloating`), in capture, and never reaches the builder's canvas. A new overlay joins that stack.
+- `Modal` is never taller than the window: its body scrolls, its header and footer stay. What a body opens over the rest
+  (a menu, a picker) is drawn in the document's body, or the scroll cuts it.
 - `Modal` takes focus when it opens; keyboard and focus behaviour are part of a component's contract and tested.
 - **CodeMirror:** an external `value` write is annotated (`external`) and the change listener reads `onChange` from a
   ref — otherwise switching documents writes one document's text into another. An editor that shows several documents

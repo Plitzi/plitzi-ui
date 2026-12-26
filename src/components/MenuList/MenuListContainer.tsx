@@ -2,6 +2,7 @@ import clsx from 'clsx';
 import { use, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
+import useFollowViewport from '@hooks/useFollowViewport';
 import useTheme from '@hooks/useTheme';
 
 import MenuListContext from './MenuListContext';
@@ -86,21 +87,7 @@ const MenuListContainer = ({ className, children, open = false, asSubMenu = fals
     setPosition({ top, left });
   }, [triggerRef, parentMenuRef, placementProp, asSubMenu]);
 
-  const handleScroll = useCallback(() => open && updatePosition(), [open, updatePosition]);
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    document.addEventListener('scroll', handleScroll, true);
-    window.addEventListener('resize', handleScroll);
-
-    return () => {
-      document.removeEventListener('scroll', handleScroll, true);
-      window.removeEventListener('resize', handleScroll);
-    };
-  }, [open, handleScroll]);
+  useFollowViewport(open, updatePosition);
 
   useEffect(() => {
     if (open) {

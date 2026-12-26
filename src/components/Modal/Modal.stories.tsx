@@ -54,6 +54,31 @@ export const Primary: Story = {
   }
 };
 
+/** Taller than the window: what it holds scrolls, its header and its footer stay on screen. */
+export const TallContent: Story = {
+  args: {},
+  render: function Render(args) {
+    const [id, open, onOpen, onClose] = useDisclosure();
+
+    return (
+      <Flex>
+        <Button onClick={onOpen}>Click Me</Button>
+        <Modal {...args} onClose={onClose} id={id} open={open}>
+          <Modal.Header>Sixty lines</Modal.Header>
+          <Modal.Body>
+            {Array.from({ length: 60 }, (_, line) => (
+              <p key={line}>Line {line + 1}</p>
+            ))}
+          </Modal.Body>
+          <Modal.Footer>
+            <Button onClick={() => void onClose()}>Close</Button>
+          </Modal.Footer>
+        </Modal>
+      </Flex>
+    );
+  }
+};
+
 export const PrimaryAnimated: Story = {
   args: { animation: 'zoom', duration: 300 },
   render: function Render(args) {

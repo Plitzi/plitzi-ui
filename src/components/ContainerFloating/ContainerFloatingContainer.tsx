@@ -2,6 +2,7 @@ import { use, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useS
 import { createPortal } from 'react-dom';
 
 import useDidUpdateEffect from '@hooks/useDidUpdateEffect';
+import useFollowViewport from '@hooks/useFollowViewport';
 import useOverlayEscape from '@hooks/useOverlayEscape';
 import useTheme from '@hooks/useTheme';
 
@@ -85,21 +86,7 @@ const ContainerFloatingContainer = ({
     setPosition({ top, left });
   }, [triggerRef, placementProp, containerLeftOffset, containerTopOffset]);
 
-  const handleScroll = useCallback(() => open && updatePosition(), [open, updatePosition]);
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-
-    document.addEventListener('scroll', handleScroll, true);
-    window.addEventListener('resize', handleScroll);
-
-    return () => {
-      document.removeEventListener('scroll', handleScroll, true);
-      window.removeEventListener('resize', handleScroll);
-    };
-  }, [open, handleScroll]);
+  useFollowViewport(open, updatePosition);
 
   useEffect(() => {
     if (open) {

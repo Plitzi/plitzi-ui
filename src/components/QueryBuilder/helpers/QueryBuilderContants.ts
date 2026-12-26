@@ -21,33 +21,10 @@ export const defaultOperators: { value: Operator; label: string }[] = [
   { value: 'notBetween', label: 'Does not between' }
 ];
 
-export const defaultOperatorNegationMap = {
-  '=': '!=',
-  '!=': '=',
-  '<': '>=',
-  '<=': '>',
-  '>': '<=',
-  '>=': '<',
-  beginsWith: 'doesNotBeginWith',
-  doesNotBeginWith: 'beginsWith',
-  endsWith: 'doesNotEndWith',
-  doesNotEndWith: 'endsWith',
-  contains: 'doesNotContain',
-  doesNotContain: 'contains',
-  between: 'notBetween',
-  notBetween: 'between',
-  in: 'notIn',
-  notIn: 'in',
-  notEmpty: 'empty',
-  empty: 'notEmpty'
-};
-
 export const defaultCombinators = [
   { value: 'and', label: 'And' },
   { value: 'or', label: 'Or' }
 ];
-
-export const defaultCombinatorsExtended = [...defaultCombinators, { value: 'xor', label: 'Xor' }];
 
 export const defaultValidator = (value?: string | number | boolean) => {
   if (!value) {

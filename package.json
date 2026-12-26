@@ -562,6 +562,11 @@
       "import": "./dist/hooks/useDisclosure/index.js",
       "default": "./dist/hooks/useDisclosure/index.js"
     },
+    "./hooks/useFollowViewport": {
+      "types": "./dist/hooks/useFollowViewport/index.d.ts",
+      "import": "./dist/hooks/useFollowViewport/index.js",
+      "default": "./dist/hooks/useFollowViewport/index.js"
+    },
     "./hooks/useOverlayEscape": {
       "types": "./dist/hooks/useOverlayEscape/index.d.ts",
       "import": "./dist/hooks/useOverlayEscape/index.js",
